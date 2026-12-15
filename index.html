@@ -61,6 +61,30 @@
     }
     .bird-wing { transform-origin: 45px 48px; animation: wingFlap 0.45s ease-in-out infinite; }
 
+    /* Slide 5: pictorial blocks with a soft inner shadow */
+    .cpa-block { box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.18), inset 3px 3px 0 rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.15); }
+
+    /* Slide 5: the 2 extra beads slide in and join the 5 */
+    @keyframes joinIn { 0% { transform: translateX(60px); opacity: 0; } 70% { transform: translateX(-6px); opacity: 1; } 100% { transform: translateX(0); } }
+    .s4-join { animation: joinIn 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+
+    /* Welcome fairy */
+    @keyframes fairyFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes flutterL { 0%, 100% { transform: scaleX(1) rotate(0deg); } 50% { transform: scaleX(0.72) rotate(5deg); } }
+    @keyframes flutterR { 0%, 100% { transform: scaleX(1) rotate(0deg); } 50% { transform: scaleX(0.72) rotate(-5deg); } }
+    @keyframes wandWave { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+    @keyframes starSpin { to { transform: rotate(360deg); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes auraPulse { 0%, 100% { opacity: 0.55; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.04); } }
+    .fairy-float { animation: fairyFloat 3s ease-in-out infinite; }
+    .fairy-wing-l { transform-box: view-box; transform-origin: 104px 116px; animation: flutterL 0.55s ease-in-out infinite; }
+    .fairy-wing-r { transform-box: view-box; transform-origin: 116px 116px; animation: flutterR 0.55s ease-in-out infinite; }
+    .fairy-wand { transform-box: view-box; transform-origin: 124px 118px; animation: wandWave 1.6s ease-in-out infinite; }
+    .fairy-star { transform-box: fill-box; transform-origin: center; animation: starSpin 4s linear infinite; }
+    .fairy-aura { transform-box: fill-box; transform-origin: center; animation: auraPulse 2.4s ease-in-out infinite; }
+    .twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
+    .fairy-cast .fairy-wand { animation: wandWave 0.25s ease-in-out 4; }
+
     @keyframes birdHop {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-7px); }
@@ -126,19 +150,21 @@
       transform: scale(1.015);
     }
 
-    #drawCanvas {
-      position: fixed;
+    /* Ink layer: sits over the slide, scrolls with the page, never blocks taps */
+    #inkLayer {
+      position: absolute;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 40;
+      overflow: hidden;
       pointer-events: none;
-      touch-action: none;
+      z-index: 40;
     }
-    #drawCanvas.drawing-active {
-      pointer-events: auto;
-      cursor: crosshair;
-    }
+    #drawCanvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+    body.inking main { touch-action: none; cursor: crosshair; }
+    body.inking main :is(button, a, select, input, .draggable-item) { cursor: pointer; }
+
+    /* Each slide fills the card so its middle part can sit centred */
+    #slideContainer > div { flex: 1 1 auto; }
+    @media (max-width: 640px) { .s14-bag { zoom: 0.8; } }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -215,16 +241,14 @@
     </div>
   </div>
 
-  <canvas id="drawCanvas"></canvas>
+  <div id="inkLayer"><canvas id="drawCanvas"></canvas></div>
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
   <!-- Top Toolbar -->
-  <header class="relative z-45 bg-white/95 backdrop-blur-md border-b-2 border-purple-200 px-3 sm:px-5 py-2 shadow-sm">
+  <header class="relative z-50 bg-white/95 backdrop-blur-md border-b-2 border-purple-200 px-3 sm:px-5 py-2 shadow-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-purple-600 via-pink-500 to-amber-500 flex items-center justify-center text-white font-display font-bold text-xl shadow">
-          E
-        </div>
+        <img src="ela-logo.webp" alt="Ela Academy" class="h-10 sm:h-12 w-auto drop-shadow-sm">
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-display font-bold text-sm sm:text-base text-purple-900">ELA ACADEMY</span>
@@ -298,7 +322,7 @@
     </div>
   </header>
 
-  <nav class="relative z-30 max-w-7xl w-full mx-auto px-3 sm:px-5 pt-2">
+  <nav class="relative z-50 max-w-7xl w-full mx-auto px-3 sm:px-5 pt-2">
     <div id="slidePills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
   </nav>
 
@@ -307,7 +331,7 @@
     </div>
   </main>
 
-  <footer class="relative z-30 max-w-7xl w-full mx-auto px-3 sm:px-5 pb-3 pt-1 flex items-center justify-between gap-3">
+  <footer class="relative z-50 max-w-7xl w-full mx-auto px-3 sm:px-5 pb-3 pt-1 flex items-center justify-between gap-3">
     <button id="prevBtn" onclick="prevSlide()"
       class="flex items-center gap-2 px-4 sm:px-5 py-2 rounded-2xl bg-white/95 hover:bg-pink-50 text-slate-800 font-bold text-sm sm:text-base shadow-md border-2 border-purple-200 disabled:opacity-40 transition active:scale-95">
       <span>⬅️</span>
@@ -612,7 +636,6 @@
     let activeDrag = null;
 
     function startPointerDrag(e, payload, cloneHtml) {
-      if (toolMode !== 'interact') return;
       e.preventDefault();
       initAudio();
 
@@ -667,57 +690,74 @@
     /* ==========================================================================
        5. GRAPHIC TABLET DRAWING OVERLAY
        ========================================================================== */
+    const inkLayer = document.getElementById('inkLayer');
     const drawCanvas = document.getElementById('drawCanvas');
     const dCtx = drawCanvas.getContext('2d');
     let toolMode = 'interact';
     let penColor = '#EC4899';
-    let isDrawing = false;
-    let lastX = 0, lastY = 0;
+    const inkStore = {};          // saved ink for each slide
+    let inkW = 0, inkH = 0;       // canvas size in CSS pixels
+    const inkDpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    // Keep the canvas exactly as big as the page, keeping what is already drawn.
     function resizeDrawCanvas() {
-      const temp = document.createElement('canvas');
-      temp.width = drawCanvas.width;
-      temp.height = drawCanvas.height;
-      if (temp.width > 0 && temp.height > 0) temp.getContext('2d').drawImage(drawCanvas, 0, 0);
-      drawCanvas.width = window.innerWidth;
-      drawCanvas.height = window.innerHeight;
+      const w = Math.max(1, inkLayer.clientWidth), h = Math.max(1, inkLayer.clientHeight);
+      if (w === inkW && h === inkH) return;
+      let old = null;
+      if (inkW && inkH) {
+        old = document.createElement('canvas');
+        old.width = drawCanvas.width; old.height = drawCanvas.height;
+        old.getContext('2d').drawImage(drawCanvas, 0, 0);
+      }
+      inkW = w; inkH = h;
+      drawCanvas.width = Math.round(w * inkDpr);
+      drawCanvas.height = Math.round(h * inkDpr);
+      drawCanvas.style.width = w + 'px';
+      drawCanvas.style.height = h + 'px';
+      dCtx.setTransform(1, 0, 0, 1, 0, 0);
+      if (old) dCtx.drawImage(old, 0, 0);
+      dCtx.setTransform(inkDpr, 0, 0, inkDpr, 0, 0);
       dCtx.lineCap = 'round';
       dCtx.lineJoin = 'round';
-      if (temp.width > 0 && temp.height > 0) dCtx.drawImage(temp, 0, 0);
     }
+    new ResizeObserver(resizeDrawCanvas).observe(inkLayer);
     window.addEventListener('resize', resizeDrawCanvas);
     resizeDrawCanvas();
 
+    function saveSlideInk(idx) {
+      const copy = document.createElement('canvas');
+      copy.width = drawCanvas.width; copy.height = drawCanvas.height;
+      copy.getContext('2d').drawImage(drawCanvas, 0, 0);
+      inkStore[idx] = copy;
+    }
+    function restoreSlideInk(idx) {
+      dCtx.save();
+      dCtx.setTransform(1, 0, 0, 1, 0, 0);
+      dCtx.globalCompositeOperation = 'source-over';
+      dCtx.globalAlpha = 1;
+      dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      if (inkStore[idx]) dCtx.drawImage(inkStore[idx], 0, 0);
+      dCtx.restore();
+    }
+
     function setToolMode(mode) {
       toolMode = mode;
+      document.body.classList.toggle('inking', mode !== 'interact');
       const btns = ['modeInteractBtn', 'modePenBtn', 'modeHighlighterBtn', 'modeEraserBtn'];
       btns.forEach(id => {
         const b = document.getElementById(id);
         b.classList.remove('bg-purple-600', 'bg-pink-500', 'bg-yellow-400', 'bg-slate-700', 'text-white', 'text-slate-900', 'shadow');
         b.classList.add('text-slate-700');
       });
-
-      if (mode === 'interact') {
-        drawCanvas.classList.remove('drawing-active');
-        const b = document.getElementById('modeInteractBtn');
-        b.classList.add('bg-purple-600', 'text-white', 'shadow');
-        b.classList.remove('text-slate-700');
-      } else if (mode === 'pen') {
-        drawCanvas.classList.add('drawing-active');
-        const b = document.getElementById('modePenBtn');
-        b.classList.add('bg-pink-500', 'text-white', 'shadow');
-        b.classList.remove('text-slate-700');
-      } else if (mode === 'highlighter') {
-        drawCanvas.classList.add('drawing-active');
-        const b = document.getElementById('modeHighlighterBtn');
-        b.classList.add('bg-yellow-400', 'text-slate-900', 'shadow');
-        b.classList.remove('text-slate-700');
-      } else if (mode === 'eraser') {
-        drawCanvas.classList.add('drawing-active');
-        const b = document.getElementById('modeEraserBtn');
-        b.classList.add('bg-slate-700', 'text-white', 'shadow');
-        b.classList.remove('text-slate-700');
-      }
+      const active = {
+        interact: ['modeInteractBtn', 'bg-purple-600', 'text-white'],
+        pen: ['modePenBtn', 'bg-pink-500', 'text-white'],
+        highlighter: ['modeHighlighterBtn', 'bg-yellow-400', 'text-slate-900'],
+        eraser: ['modeEraserBtn', 'bg-slate-700', 'text-white']
+      }[mode];
+      const b = document.getElementById(active[0]);
+      b.classList.add(active[1], active[2], 'shadow');
+      b.classList.remove('text-slate-700');
     }
 
     function setPenColor(color) {
@@ -732,22 +772,37 @@
     }
 
     function clearDrawing() {
-      dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      restoreSlideInk(-1);
+      delete inkStore[currentSlide];
       playWoodPop(360);
     }
 
-    drawCanvas.addEventListener('pointerdown', (e) => {
-      if (toolMode === 'interact') return;
-      isDrawing = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
+    // ---- Drawing: buttons, medals and other controls keep working while the pen is on ----
+    const INK_CONTROLS = 'button, a, select, input, textarea, label, .draggable-item, [role="button"], [onpointerdown]';
+    function isControl(el) {
+      if (!el || !el.closest) return false;
+      if (el.closest(INK_CONTROLS)) return true;
+      const clickable = el.closest('[onclick]');
+      if (clickable) {
+        const r = clickable.getBoundingClientRect();
+        return r.width * r.height < 170 * 170;   // small tap targets stay tappable; big cards can be written on
+      }
+      return false;
+    }
 
-    drawCanvas.addEventListener('pointermove', (e) => {
-      if (!isDrawing || toolMode === 'interact') return;
+    let stroke = null;            // { id, pts, committed, type, t0 }
+    const touches = new Map();    // active finger positions, for two-finger scrolling
+    let panY = null;
+
+    function inkPoint(e) {
+      const r = inkLayer.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure && e.pressure > 0 ? e.pressure : 0.5 };
+    }
+
+    function drawSegment(a, b) {
       dCtx.beginPath();
-      dCtx.moveTo(lastX, lastY);
-      dCtx.lineTo(e.clientX, e.clientY);
+      dCtx.moveTo(a.x, a.y);
+      dCtx.lineTo(b.x, b.y);
       if (toolMode === 'eraser') {
         dCtx.globalCompositeOperation = 'destination-out';
         dCtx.globalAlpha = 1;
@@ -761,17 +816,63 @@
         dCtx.globalCompositeOperation = 'source-over';
         dCtx.globalAlpha = 1;
         dCtx.strokeStyle = penColor;
-        const pressure = e.pressure && e.pressure > 0 ? e.pressure : 0.5;
-        dCtx.lineWidth = 4 + pressure * 5;
+        dCtx.lineWidth = 4 + b.p * 5;
       }
       dCtx.stroke();
       dCtx.globalAlpha = 1;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      dCtx.globalCompositeOperation = 'source-over';
+    }
+
+    function commitStroke() {
+      stroke.committed = true;
+      for (let i = 1; i < stroke.pts.length; i++) drawSegment(stroke.pts[i - 1], stroke.pts[i]);
+      if (stroke.pts.length === 1) drawSegment(stroke.pts[0], { ...stroke.pts[0], x: stroke.pts[0].x + 0.1 });
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (toolMode === 'interact') return;
+      if (e.pointerType === 'touch') touches.set(e.pointerId, e.clientY);
+      // A second finger means "scroll", so the first finger's stroke is dropped.
+      if (touches.size >= 2) {
+        if (stroke && !stroke.committed) stroke = null;
+        panY = [...touches.values()].reduce((a, b) => a + b, 0) / touches.size;
+        return;
+      }
+      if (e.button > 0 || !e.target.closest('main') || isControl(e.target)) return;
+      e.preventDefault();
+      stroke = { id: e.pointerId, pts: [inkPoint(e)], committed: e.pointerType !== 'touch', t0: performance.now() };
+      if (stroke.committed) commitStroke();
     });
 
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
-      drawCanvas.addEventListener(evt, () => { isDrawing = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (touches.has(e.pointerId)) {
+        touches.set(e.pointerId, e.clientY);
+        if (touches.size >= 2 && panY !== null) {
+          const y = [...touches.values()].reduce((a, b) => a + b, 0) / touches.size;
+          window.scrollBy(0, panY - y);
+          panY = y;
+          return;
+        }
+      }
+      if (!stroke || e.pointerId !== stroke.id) return;
+      const pt = inkPoint(e);
+      stroke.pts.push(pt);
+      if (stroke.committed) {
+        drawSegment(stroke.pts[stroke.pts.length - 2], pt);
+      } else if (performance.now() - stroke.t0 > 70 && stroke.pts.length >= 3) {
+        commitStroke();   // a single finger that keeps moving is writing, not scrolling
+      }
+    });
+
+    ['pointerup', 'pointercancel'].forEach(evt => {
+      window.addEventListener(evt, (e) => {
+        touches.delete(e.pointerId);
+        if (touches.size < 2) panY = null;
+        if (stroke && e.pointerId === stroke.id) {
+          if (!stroke.committed && evt === 'pointerup') commitStroke();   // a quick tap leaves a dot
+          stroke = null;
+        }
+      });
     });
 
     /* ==========================================================================
@@ -869,6 +970,146 @@
           <path d="M 89 113 Q 100 123 111 113" fill="none" stroke="#BE185D" stroke-width="3" stroke-linecap="round"/>
         </svg>
       `;
+    }
+
+    // Sparkling welcome fairy with a magic wand (slide 1 cover)
+    function playMagicSparkle() {
+      [6, 8, 10, 7, 9, 10].forEach((s, i) => setTimeout(() => playCountChime(s), i * 85));
+    }
+
+    function getWelcomeFairySVG(sizeClass = 'w-44 h-48') {
+      // a small curved four-point sparkle
+      const spark = (x, y, s, fill, delay, extra = '') =>
+        `<path class="twinkle" style="animation-delay:${delay}s" ${extra}
+          d="M ${x} ${y - s} Q ${x} ${y} ${x + s} ${y} Q ${x} ${y} ${x} ${y + s} Q ${x} ${y} ${x - s} ${y} Q ${x} ${y} ${x} ${y - s} Z" fill="${fill}"/>`;
+      return `
+        <svg viewBox="0 0 220 240" class="${sizeClass} overflow-visible" style="filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.55));">
+          <defs>
+            <radialGradient id="fairyAura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#FBCFE8" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#E9D5FF" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="fairyDress" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F472B6"/>
+              <stop offset="55%" stop-color="#E879F9"/>
+              <stop offset="100%" stop-color="#A78BFA"/>
+            </linearGradient>
+            <linearGradient id="fairyWing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#F5D0FE" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.75"/>
+            </linearGradient>
+            <radialGradient id="fairyStar" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="45%" stop-color="#FDE047"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </radialGradient>
+          </defs>
+
+          <circle cx="110" cy="122" r="104" fill="url(#fairyAura)" class="fairy-aura"/>
+
+          <g class="fairy-float">
+            <!-- Wings (behind the body) -->
+            <g class="fairy-wing-l">
+              <ellipse cx="70" cy="96" rx="36" ry="22" transform="rotate(-28 70 96)" fill="url(#fairyWing)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <ellipse cx="78" cy="138" rx="24" ry="15" transform="rotate(22 78 138)" fill="url(#fairyWing)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <path d="M 98 112 Q 76 98 52 84" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.8"/>
+              ${spark(62, 92, 4, '#FFFFFF', 0.2)}
+              ${spark(76, 140, 3, '#FFFFFF', 0.9)}
+            </g>
+            <g class="fairy-wing-r">
+              <ellipse cx="150" cy="96" rx="36" ry="22" transform="rotate(28 150 96)" fill="url(#fairyWing)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <ellipse cx="142" cy="138" rx="24" ry="15" transform="rotate(-22 142 138)" fill="url(#fairyWing)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <path d="M 122 112 Q 144 98 168 84" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.8"/>
+              ${spark(158, 92, 4, '#FFFFFF', 0.6)}
+              ${spark(144, 140, 3, '#FFFFFF', 1.3)}
+            </g>
+
+            <!-- Legs and shoes -->
+            <path d="M 102 186 L 99 206 M 118 186 L 121 206" stroke="#FCD3B8" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="97" cy="208" rx="7" ry="4" fill="#EC4899"/>
+            <ellipse cx="123" cy="208" rx="7" ry="4" fill="#EC4899"/>
+
+            <!-- Left arm, waving hello -->
+            <path d="M 96 118 Q 82 132 78 148" fill="none" stroke="#FCD3B8" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="77" cy="150" r="5" fill="#FDE2CF"/>
+
+            <!-- Dress with a sparkly hem -->
+            <path d="M 97 110 Q 110 104 123 110 L 127 138 Q 150 168 162 190 Q 110 204 58 190 Q 70 168 93 138 Z"
+              fill="url(#fairyDress)" stroke="#A21CAF" stroke-width="2"/>
+            <path d="M 60 189 Q 69 196 78 191 Q 87 198 96 192 Q 105 199 114 193 Q 123 199 132 192 Q 141 198 150 191 Q 156 195 160 190"
+              fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 93 138 Q 110 146 127 138" fill="none" stroke="#FACC15" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="110" cy="142" r="4" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
+            ${spark(92, 166, 3.5, '#FFFFFF', 0.1)}
+            ${spark(118, 158, 3, '#FEF9C3', 0.7)}
+            ${spark(132, 176, 3.5, '#FFFFFF', 1.1)}
+            ${spark(104, 182, 3, '#FEF9C3', 1.6)}
+            ${spark(80, 182, 2.5, '#FFFFFF', 0.4)}
+
+            <!-- Neck, hair, face -->
+            <rect x="105" y="100" width="10" height="12" rx="4" fill="#FCD3B8"/>
+            <ellipse cx="110" cy="92" rx="33" ry="35" fill="#6B3F2A"/>
+            <path d="M 80 96 Q 72 124 84 136 Q 88 120 88 104 Z M 140 96 Q 148 124 136 136 Q 132 120 132 104 Z" fill="#6B3F2A"/>
+            <circle cx="110" cy="82" r="26" fill="#FFE4D1" stroke="#EBC2A5" stroke-width="1.5"/>
+            <path d="M 84 82 Q 84 54 110 54 Q 136 54 136 82 Q 126 66 112 70 Q 96 64 84 82 Z" fill="#6B3F2A"/>
+
+            <!-- Tiara -->
+            <path d="M 96 58 L 100 46 L 105 54 L 110 41 L 115 54 L 120 46 L 124 58 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="110" cy="49" r="3" fill="#EC4899" class="twinkle" style="animation-duration:1.2s"/>
+
+            <!-- Eyes, blush, smile -->
+            <ellipse cx="100" cy="85" rx="4.2" ry="5.2" fill="#2E1065"/>
+            <ellipse cx="120" cy="85" rx="4.2" ry="5.2" fill="#2E1065"/>
+            <circle cx="101.6" cy="83" r="1.6" fill="#FFFFFF"/>
+            <circle cx="121.6" cy="83" r="1.6" fill="#FFFFFF"/>
+            <ellipse cx="93" cy="95" rx="5" ry="3" fill="#F9A8D4" opacity="0.75"/>
+            <ellipse cx="127" cy="95" rx="5" ry="3" fill="#F9A8D4" opacity="0.75"/>
+            <path d="M 103 96 Q 110 104 117 96" fill="none" stroke="#BE185D" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- Right arm with the magic wand -->
+            <g class="fairy-wand">
+              <path d="M 124 118 Q 140 112 150 97" fill="none" stroke="#FCD3B8" stroke-width="6" stroke-linecap="round"/>
+              <line x1="151" y1="96" x2="175" y2="56" stroke="#7C3AED" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="151" cy="96" r="5" fill="#FDE2CF"/>
+              <g class="fairy-star">
+                <polygon points="178.0,36.0 181.5,45.1 191.3,45.7 183.7,51.9 186.2,61.3 178.0,56.0 169.8,61.3 172.3,51.9 164.7,45.7 174.5,45.1"
+                  fill="url(#fairyStar)" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+              ${spark(196, 34, 5, '#FDE047', 0)}
+              ${spark(200, 58, 3.5, '#F9A8D4', 0.5)}
+              ${spark(186, 22, 3.5, '#FFFFFF', 1)}
+            </g>
+          </g>
+
+          <!-- Magic sparkles floating around -->
+          ${spark(28, 60, 7, '#FDE047', 0.3)}
+          ${spark(40, 172, 5, '#F9A8D4', 1.2)}
+          ${spark(198, 130, 6, '#C4B5FD', 0.8)}
+          ${spark(186, 200, 5, '#FDE047', 1.7)}
+          ${spark(16, 120, 4, '#FFFFFF', 0.5)}
+          ${spark(60, 20, 4, '#C4B5FD', 1.4)}
+          ${spark(150, 226, 4, '#FFFFFF', 0.2)}
+          ${spark(70, 222, 5, '#FDE047', 1)}
+        </svg>
+      `;
+    }
+
+    // Faint outlines drawn inside the Pictorial blocks (one block = one bird / one cat)
+    function getBirdShapeSVG() {
+      return `<svg viewBox="0 0 24 24" class="w-full h-full p-1" fill="currentColor" opacity="0.6">
+        <ellipse cx="11" cy="14" rx="6.5" ry="4.8"/><circle cx="16" cy="9.3" r="3.5"/>
+        <polygon points="19,8.6 23,9.8 19,11"/><polygon points="5.5,13.5 0.8,10.8 2.2,16.2"/>
+        <path d="M 10 18.5 L 9.5 21.5 M 13 18.5 L 13.5 21.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>`;
+    }
+    function getCatShapeSVG() {
+      return `<svg viewBox="0 0 24 24" class="w-full h-full p-1" fill="currentColor" opacity="0.6">
+        <ellipse cx="11" cy="16.5" rx="5.6" ry="5.3"/><circle cx="11" cy="8.2" r="4.2"/>
+        <polygon points="7.2,6.4 7.4,1.6 10,4.5"/><polygon points="14.8,6.4 14.6,1.6 12,4.5"/>
+        <path d="M 16 20 Q 22 19 20.5 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
     }
 
     function getWelcomeBirdSVG(sizeClass = 'w-28 h-28') {
@@ -994,11 +1235,11 @@
       s13Slot1: null,
       s13Slot2: null,
       s13CatPos: 'on',
-      s14OnesCount: 0,
-      s14Bridged: false,
+      s14: null,            // ten-bag activity, set up on first view
       s15RulerCm: 0,
       s15ClockHour: 3,
       s15TakaTotal: 0,
+      s15Coins: [],         // coins dropped into the money bag
       s16GraphA: 3,
       s16GraphB: 4,
       s16BarSnapped: false,
@@ -1056,10 +1297,13 @@
     }
 
     function goToSlide(idx) {
+      if (idx === currentSlide) return;
+      saveSlideInk(currentSlide);
       currentSlide = idx;
-      clearDrawing();
       playWoodPop(480);
       renderCurrentSlide();
+      window.scrollTo(0, 0);
+      restoreSlideInk(idx);   // each slide keeps its own writing
     }
     function prevSlide() { if (currentSlide > 0) goToSlide(currentSlide - 1); }
     function nextSlide() { if (currentSlide < slidesMeta.length - 1) goToSlide(currentSlide + 1); }
@@ -1079,9 +1323,9 @@
 
       clearInterval(raceInterval);
       raceInterval = setInterval(() => {
-        state.s10Pos.bunny = Math.min(84, state.s10Pos.bunny + 5.2 + Math.random() * 1.5);
-        state.s10Pos.duck = Math.min(84, state.s10Pos.duck + 3.9 + Math.random() * 1.2);
-        state.s10Pos.puppy = Math.min(84, state.s10Pos.puppy + 2.9 + Math.random() * 1.0);
+        state.s10Pos.puppy = Math.min(84, state.s10Pos.puppy + 5.0 + Math.random() * 1.2);
+        state.s10Pos.duck = Math.min(84, state.s10Pos.duck + 3.8 + Math.random() * 1.0);
+        state.s10Pos.bunny = Math.min(84, state.s10Pos.bunny + 2.7 + Math.random() * 0.9);
 
         if (state.s10Pos.bunny >= 84 && state.s10Pos.duck >= 84 && state.s10Pos.puppy >= 84) {
           clearInterval(raceInterval);
@@ -1150,11 +1394,11 @@
 
       if (payload.type === 's10-medal' && zone.startsWith('s10-racer-')) {
         const racer = zone.replace('s10-racer-', '');
-        const expected = { bunny: 1, duck: 2, puppy: 3 }[racer];
+        const expected = { puppy: 1, duck: 2, bunny: 3 }[racer];
         if (payload.rank === expected) {
           state.s10Badges[racer] = payload.rank;
           playCountChime(payload.rank * 2);
-          if (state.s10Badges.bunny === 1 && state.s10Badges.duck === 2 && state.s10Badges.puppy === 3) {
+          if (state.s10Badges.puppy === 1 && state.s10Badges.duck === 2 && state.s10Badges.bunny === 3) {
             playSuccessFanfare();
             launchConfetti();
           }
@@ -1211,16 +1455,9 @@
         }
       }
 
-      if (payload.type === 's14-unit' && zone === 's14-ones-zone') {
-        if (state.s14OnesCount < 9) {
-          state.s14OnesCount++;
-          playCountChime(state.s14OnesCount);
-          if (state.s14OnesCount === 4) { playSuccessFanfare(); launchConfetti(); }
-          renderCurrentSlide();
-        }
-      }
-
       if (payload.type === 's15-taka' && zone === 's15-wallet') {
+        if (state.s15Coins.length >= 12) { playGentleTryAgain(); return; }
+        state.s15Coins.push(payload.val);
         state.s15TakaTotal += payload.val;
         playCountChime(payload.val);
         if (state.s15TakaTotal === 10) { playSuccessFanfare(); launchConfetti(); }
@@ -1263,9 +1500,12 @@
         <div class="flex flex-col justify-between h-full gap-4">
           <!-- Top Header -->
           <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-purple-100 pb-2.5">
-            <span class="text-xs font-bold tracking-wider uppercase text-purple-900 bg-purple-100 px-3.5 py-1 rounded-full">
-              ELA ACADEMY • INSTRUCTOR INTRODUCTION
-            </span>
+            <div class="flex items-center gap-3">
+              <img src="ela-logo.webp" alt="Ela Academy logo" class="h-14 sm:h-16 w-auto drop-shadow">
+              <span class="text-xs font-bold tracking-wider uppercase text-purple-900 bg-purple-100 px-3.5 py-1 rounded-full">
+                ELA ACADEMY • INSTRUCTOR INTRODUCTION
+              </span>
+            </div>
             <span class="text-xs font-bold text-pink-800 bg-pink-100 px-3.5 py-1 rounded-full">
               Singapore Math & Montessori CPA
             </span>
@@ -1296,7 +1536,7 @@
             </div>
 
             <!-- Right 7 Cols: Interactive Switcher for Achievements & Teaching Materials -->
-            <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+            <div class="lg:col-span-7 flex flex-col justify-center gap-3">
               <!-- Interactive Tab Buttons -->
               <div class="flex gap-2 bg-purple-100/80 p-1.5 rounded-2xl border border-purple-200 w-fit">
                 <button onclick="state.s0Tab='highlights'; playWoodPop(500); renderCurrentSlide();"
@@ -1349,10 +1589,9 @@
             </div>
           </div>
 
-          <!-- Clean Bottom Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-purple-50 px-4 py-2.5 rounded-2xl border border-purple-200 text-xs sm:text-sm font-bold text-purple-950">
-            <span>📧 sayma.tasnim11@gmail.com &nbsp;|&nbsp; 📞 01729157461</span>
-            <button onclick="goToSlide(1)" class="px-5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow hover:scale-105 transition">
+          <!-- Bottom: centred call to action -->
+          <div class="flex justify-center">
+            <button onclick="goToSlide(1)" class="px-7 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-sm sm:text-base shadow-md hover:scale-105 transition">
               Explore Curriculum →
             </button>
           </div>
@@ -1405,10 +1644,11 @@
 
             <div class="lg:col-span-4 flex flex-col items-center justify-center bg-gradient-to-b from-cyan-50 via-pink-50 to-purple-100 border-4 border-pink-300 rounded-3xl p-5 shadow-md text-center">
               <div class="bg-white border-2 border-purple-300 rounded-2xl px-3.5 py-1.5 text-xs sm:text-sm font-bold text-purple-900 shadow-sm mb-2">
-                ${t('🐦 ইলা একাডেমিতে স্বাগতম!', '🐦 Welcome to Ela Academy!')}
+                ${t('🧚 ইলা একাডেমিতে স্বাগতম!', '🧚 Welcome to Ela Academy!')}
               </div>
-              <div onclick="playBirdChirp(); launchConfetti();" class="cursor-pointer hover:scale-105 transition">
-                ${getWelcomeBirdSVG('w-32 h-32 mx-auto')}
+              <div onclick="playMagicSparkle(); launchConfetti(); this.classList.remove('fairy-cast'); void this.offsetWidth; this.classList.add('fairy-cast');"
+                class="cursor-pointer hover:scale-105 transition">
+                ${getWelcomeFairySVG('w-52 h-56 mx-auto')}
               </div>
             </div>
           </div>
@@ -1540,7 +1780,7 @@
             <div>
               <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-pink-100 text-pink-800">03 / VISUAL METHOD • CPA</span>
               <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('CPA: বাস্তব উপকরণ (Rubik’s Cube ও পাখি) → ব্লক চিত্র → সংখ্যা', 'CPA: Real Objects (Rubik’s Cube & Birds) → Block Diagram → Symbols')}
+                ${t('CPA: বাস্তব বস্তু (পাখি ও বিড়াল) → ব্লক চিত্র → সংখ্যা', 'CPA: Real Objects (Birds & Cats) → Block Picture → Symbols')}
               </h2>
             </div>
 
@@ -1561,29 +1801,24 @@
             <div onclick="state.s4Stage='concrete'; playWoodPop(420); renderCurrentSlide();"
               class="cursor-pointer rounded-2xl p-3 border-3 transition ${st==='concrete' ? 'border-pink-500 bg-pink-50 shadow-md' : 'border-slate-200 bg-white/80'} flex flex-col items-center text-center">
               <span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold">1. Concrete (${t('বাস্তব বস্তু', 'Real Objects')})</span>
-              <div class="flex items-center gap-1.5 my-2">
-                ${getRubiksCubeSVG('w-9 h-9')}
-                ${getRubiksCubeSVG('w-9 h-9')}
-                ${getRubiksCubeSVG('w-9 h-9')}
-                <span class="font-bold text-lg text-purple-800">+</span>
-                <span class="text-3xl">🐦</span>
-                <span class="text-3xl">🐦</span>
+              <div class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 my-2">
+                ${Array.from({length: 3}).map(() => `<img src="real-bird.webp" alt="${t('পাখি', 'bird')}" class="w-12 h-12 sm:w-[3.25rem] sm:h-[3.25rem] object-cover rounded-xl border-2 border-white shadow">`).join('')}
+                <span class="font-bold text-lg text-purple-800 px-0.5">+</span>
+                ${Array.from({length: 2}).map(() => `<img src="real-cat.webp" alt="${t('বিড়াল', 'cat')}" class="w-12 h-12 sm:w-[3.25rem] sm:h-[3.25rem] object-cover rounded-xl border-2 border-white shadow">`).join('')}
               </div>
-              <p class="text-xs font-bold text-slate-700">${t('৩টি রুবিক্স কিউব ও ২টি পাখি একত্র করে গণনা', '3 Rubik’s Cubes & 2 Birds counted hands-on')}</p>
+              <p class="text-xs font-bold text-slate-700">${t('৩টি পাখি ও ২টি বিড়ালছানা — বাস্তব জীবনের ছবি দেখে গণনা', '3 birds & 2 kittens — counting real-life things')}</p>
+              <p class="text-[9px] text-slate-400 mt-1 leading-tight">Photos: Francis C. Franklin (CC BY-SA 3.0), Marie-Lan Nguyen (CC BY 2.5), Wikimedia Commons</p>
             </div>
 
             <div onclick="state.s4Stage='pictorial'; playWoodPop(500); renderCurrentSlide();"
               class="cursor-pointer rounded-2xl p-3 border-3 transition ${st==='pictorial' ? 'border-purple-500 bg-purple-50 shadow-md' : 'border-slate-200 bg-white/80'} flex flex-col items-center text-center">
-              <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-xs font-bold">2. Pictorial (${t('চারকোণা ব্লক চিত্র', 'Block Picture')})</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-xs font-bold">2. Pictorial (${t('ব্লক চিত্র', 'Block Picture')})</span>
               <div class="my-2.5 bg-white px-3 py-2 rounded-xl border-2 border-purple-400 flex items-center gap-1.5">
-                <div class="w-7 h-7 rounded-md bg-pink-500 border-2 border-pink-700"></div>
-                <div class="w-7 h-7 rounded-md bg-pink-500 border-2 border-pink-700"></div>
-                <div class="w-7 h-7 rounded-md bg-pink-500 border-2 border-pink-700"></div>
-                <span class="font-bold text-slate-400">|</span>
-                <div class="w-7 h-7 rounded-md bg-cyan-500 border-2 border-cyan-700"></div>
-                <div class="w-7 h-7 rounded-md bg-cyan-500 border-2 border-cyan-700"></div>
+                ${Array.from({length: 3}).map(() => `<div class="cpa-block w-10 h-10 rounded-lg bg-pink-500 border-2 border-pink-700 text-white">${getBirdShapeSVG()}</div>`).join('')}
+                <span class="font-bold text-slate-400 px-0.5">|</span>
+                ${Array.from({length: 2}).map(() => `<div class="cpa-block w-10 h-10 rounded-lg bg-cyan-500 border-2 border-cyan-700 text-white">${getCatShapeSVG()}</div>`).join('')}
               </div>
-              <p class="text-xs font-bold text-slate-700">${t('বাস্তব বস্তুকে চারকোণা ব্লকের ছবিতে রূপান্তর', 'Representing real items as square block diagrams')}</p>
+              <p class="text-xs font-bold text-slate-700">${t('প্রতিটি পাখি ও বিড়াল = একটি ব্লক (ভিতরে তার ছায়া)', 'Each bird & cat = one block (its shadow inside)')}</p>
             </div>
 
             <div onclick="state.s4Stage='abstract'; playSuccessFanfare(); renderCurrentSlide();"
@@ -1598,28 +1833,27 @@
 
           <!-- Aligned Base + Extra Balls Strategy -->
           <div class="bg-gradient-to-r from-purple-50 via-pink-50 to-cyan-50 border-3 border-purple-300 rounded-3xl p-3.5 flex flex-col items-center">
-            <div class="bg-white rounded-2xl p-3 border-2 border-purple-200 shadow-sm flex flex-col gap-2">
-              <div class="flex items-center gap-3">
-                <span class="w-16 text-xs font-bold text-pink-700 text-right">${toNumLabel(5)}:</span>
-                <div class="flex gap-2.5">
-                  ${Array.from({length: 5}).map(()=>`<div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-pink-500"></div>`).join('')}
-                </div>
+            <div class="bg-white rounded-2xl p-3 border-2 border-purple-200 shadow-sm flex items-stretch gap-2 sm:gap-3 max-w-full overflow-x-auto">
+              <!-- row labels -->
+              <div class="flex flex-col justify-around gap-3 py-3 text-xs sm:text-sm font-bold text-right">
+                <span class="h-8 sm:h-9 flex items-center justify-end text-pink-700">${toNumLabel(5)}:</span>
+                <span class="h-8 sm:h-9 flex items-center justify-end text-purple-700">${toNumLabel(7)}:</span>
               </div>
-
-              <div class="flex items-center gap-3 -my-1.5">
-                <span class="w-16"></span>
-                <div class="flex gap-2.5">
-                  ${Array.from({length: 5}).map(()=>`<div class="w-8 sm:w-9 text-center text-xs font-bold text-purple-400">┆</div>`).join('')}
-                </div>
+              <!-- the common 5, enclosed in a bracket -->
+              <div class="relative rounded-2xl border-[3px] border-dashed border-purple-500 bg-purple-50/70 px-2 py-3 flex flex-col gap-3">
+                <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 rounded-full bg-purple-600 text-white text-[10px] sm:text-xs font-bold">${t('একই ৫টি', 'same 5')}</span>
+                ${[0, 1].map(() => `
+                  <div class="flex gap-1.5 sm:gap-2.5">
+                    ${Array.from({length: 5}).map(()=>`<div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-pink-500"></div>`).join('')}
+                  </div>`).join('')}
               </div>
-
-              <div class="flex items-center gap-3">
-                <span class="w-16 text-xs font-bold text-purple-700 text-right">${is5Plus2 ? toNumLabel(2) : toNumLabel(7)}:</span>
-                <div class="flex items-center gap-2.5">
-                  ${Array.from({length: 5}).map(()=>`<div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-purple-600"></div>`).join('')}
-                  <span class="font-display font-bold text-lg text-cyan-600 px-0.5">+</span>
-                  <div class="bead-3d pop-in w-8 h-8 sm:w-9 sm:h-9 bg-cyan-400 ring-2 ring-cyan-600"></div>
-                  <div class="bead-3d pop-in w-8 h-8 sm:w-9 sm:h-9 bg-cyan-400 ring-2 ring-cyan-600"></div>
+              <!-- the 2 extra join only the second row -->
+              <div class="flex flex-col justify-around gap-3 py-3">
+                <div class="h-8 sm:h-9"></div>
+                <div class="h-8 sm:h-9 flex items-center gap-1.5 sm:gap-2.5 s4-join" data-mode="${state.s4ExtraMode}">
+                  <span class="font-display font-bold text-lg text-cyan-600">+</span>
+                  <div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-cyan-400 ring-2 ring-cyan-600"></div>
+                  <div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-cyan-400 ring-2 ring-cyan-600"></div>
                 </div>
               </div>
             </div>
@@ -2116,27 +2350,28 @@
               <div class="space-y-2 my-2 relative">
                 ${racers.map(r => `
                   <div data-dropzone="s10-racer-${r.id}"
-                    class="relative h-12 rounded-2xl border-2 ${r.laneBg} flex items-center px-2 overflow-hidden">
-                    <div class="absolute right-10 inset-y-0 w-2 bg-repeat-y opacity-70"
-                      style="background-image: linear-gradient(45deg, #000 25%, transparent 25%), linear-gradient(-45deg, #000 25%, transparent 25%); background-size: 8px 8px;"></div>
-                    <span class="absolute right-2 text-[10px] font-bold text-slate-500">🏁</span>
-
-                    <div class="absolute transition-all duration-100 flex items-center gap-1.5" style="left: ${r.pos}%;">
-                      <span class="text-3xl">${r.icon}</span>
-                      <span class="text-xs font-bold bg-white/90 px-2 py-0.5 rounded-full border border-slate-200 shadow-xs">
-                        ${t(r.bn, r.en)}
-                      </span>
-                      ${r.badge ? `<span class="pop-in px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs shadow">${rankLabels[r.badge]}</span>` : ''}
+                    class="relative h-14 rounded-2xl border-2 ${r.laneBg} flex items-center gap-2 pl-2 pr-1">
+                    <div class="flex flex-col items-start gap-0.5 w-[5.5rem] shrink-0">
+                      <span class="text-xs font-bold bg-white/90 px-2 py-0.5 rounded-full border border-slate-200">${t(r.bn, r.en)}</span>
+                      ${r.badge
+                        ? `<span class="pop-in px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs shadow">${rankLabels[r.badge]}</span>`
+                        : `<span class="px-2 py-0.5 rounded-full border-2 border-dashed border-amber-400 text-amber-600 font-bold text-[10px]">${t('মেডেল?', 'Medal?')}</span>`}
+                    </div>
+                    <div class="relative flex-1 h-full">
+                      <div class="absolute right-0 inset-y-1 w-2 opacity-70"
+                        style="background-image: linear-gradient(45deg, #000 25%, transparent 25%), linear-gradient(-45deg, #000 25%, transparent 25%); background-size: 8px 8px;"></div>
+                      <span class="absolute top-1/2 text-3xl leading-none transition-all duration-100"
+                        style="left: calc((100% - 2.75rem) * ${((r.pos - 4) / 80).toFixed(3)}); transform: translateY(-50%) scaleX(-1);">${r.icon}</span>
                     </div>
                   </div>
                 `).join('')}
               </div>
 
               <div class="bg-white rounded-2xl p-2 border-2 border-emerald-200 flex flex-wrap items-center justify-center gap-3">
-                <span class="text-xs font-bold text-slate-700">${t('মেডেল টেনে বসাও:', 'Drag Medals:')}</span>
+                <span class="text-xs font-bold text-slate-700">${state.s10RaceStatus === 'finished' ? t('মেডেল টেনে বসাও:', 'Drag Medals:') : t('দৌড় শেষে মেডেল দাও:', 'Medals after the race:')}</span>
                 ${[1, 2, 3].map(rank => `
                   <div onpointerdown='if(state.s10RaceStatus!=="finished"){return;} startPointerDrag(event, ${JSON.stringify({ type: "s10-medal", rank })}, "<div class=\\"px-3 py-1 rounded-full bg-amber-400 font-bold shadow\\">${rankLabels[rank]}</div>")'
-                    class="draggable-item px-3 py-1 rounded-full border-2 ${state.s10RaceStatus === 'finished' ? 'bg-amber-300 border-amber-500 text-slate-950 shadow' : 'bg-slate-100 border-slate-200 text-slate-400'} font-bold text-xs">
+                    class="draggable-item px-3 py-1 rounded-full border-2 bg-amber-300 border-amber-500 text-slate-950 shadow font-bold text-sm ${state.s10RaceStatus === 'finished' ? 'animate-bounce' : ''}">
                     ${rankLabels[rank]}
                   </div>
                 `).join('')}
@@ -2320,11 +2555,16 @@
 
             <div class="lg:col-span-4 bg-pink-50/90 border-3 border-pink-200 rounded-3xl p-4 flex flex-col items-center justify-between text-center">
               <span class="text-xs font-bold text-pink-950">🧭 ${t('অবস্থান: লিলি কোথায় আছে?', 'Spatial Position: Where is Lily?')}</span>
-              <div class="relative w-44 h-36 my-2 bg-white rounded-2xl border-2 border-pink-200 flex items-center justify-center">
-                <div class="w-24 h-10 bg-purple-500 border-2 border-purple-800 rounded-xl mt-6 shadow"></div>
-                <div class="absolute transition-all duration-300 ${
-                  state.s13CatPos === 'on' ? 'top-1' : state.s13CatPos === 'under' ? 'bottom-0' : 'right-1 top-8'
-                }">${getCuteKittenSVG('#FCE7F3', '#F43F5E', 'w-12 h-12')}</div>
+              <!-- Fixed 208×160 scene: table top y=62–76, legs to the floor at y=136 -->
+              <div class="relative my-2 bg-white rounded-2xl border-2 border-pink-200 overflow-hidden" style="width:208px;height:160px">
+                <div class="absolute inset-x-0 bg-emerald-100 border-t-2 border-emerald-300" style="top:136px;bottom:0"></div>
+                <div class="absolute bg-purple-500 border-2 border-purple-800 rounded-lg shadow" style="left:28px;top:62px;width:112px;height:14px"></div>
+                <div class="absolute bg-purple-700 rounded-b" style="left:36px;top:76px;width:8px;height:60px"></div>
+                <div class="absolute bg-purple-700 rounded-b" style="left:124px;top:76px;width:8px;height:60px"></div>
+                <div class="absolute transition-all duration-500 ease-out"
+                  style="width:48px;height:48px;${{ on: 'left:60px;top:17px', under: 'left:60px;top:91px', next: 'left:152px;top:91px' }[state.s13CatPos]}">
+                  ${getCuteKittenSVG('#FCE7F3', '#F43F5E', 'w-12 h-12 block')}
+                </div>
               </div>
               <div class="flex gap-1.5">
                 ${[
@@ -2344,71 +2584,235 @@
       `;
     }
 
-    // SLIDE 14: Place Value within 20 (10 + 4 = 14) & Addition across Ten (7 + 5 = 7 + 3 + 2 = 12)
+    // SLIDE 14: Place Value — "Ten Bag": gather 10 balls into a bag (1 ten), the rest stay as ones.
+    // Mode '7+5' uses 7 pink + 5 blue balls so the bag shows 7 + 3 = 10 and 2 are left: 7 + 5 = 10 + 2 = 12.
+    const s14Modes = {
+      '14': { pink: 14, blue: 0 },
+      '7+5': { pink: 7, blue: 5 },
+    };
+    let s14Busy = false;
+    let s14AutoTimer = null;
+
+    function s14Setup(mode, total) {
+      clearInterval(s14AutoTimer); s14AutoTimer = null;
+      const m = mode === 'random' ? { pink: total, blue: 0 } : s14Modes[mode];
+      const n = m.pink + m.blue;
+      // spread the balls over a 7×3 grid with a little wobble, the same every time for this mode
+      let seed = n * 97 + (m.blue ? 13 : 0);
+      const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      const cells = Array.from({ length: 21 }, (_, i) => i).sort(() => rnd() - 0.5).slice(0, n);
+      state.s14 = {
+        mode,
+        balls: cells.map((c, i) => ({
+          id: i,
+          color: i < m.pink ? 'pink' : 'blue',
+          x: 3 + (c % 7) * 13 + rnd() * 5,
+          y: 6 + Math.floor(c / 7) * 31 + rnd() * 10,
+          // in 7 + 5 the 7 pink balls start in the bag: "how many more make 10?"
+          place: mode === '7+5' && i < m.pink ? 'bag' : 'floor'   // 'floor' | 'bag' | 'ones'
+        }))
+      };
+    }
+
+    function s14Counts() {
+      const b = state.s14.balls;
+      return {
+        bag: b.filter(x => x.place === 'bag').length,
+        ones: b.filter(x => x.place === 'ones').length,
+        floor: b.filter(x => x.place === 'floor').length,
+        bagPink: b.filter(x => x.place === 'bag' && x.color === 'pink').length,
+        bagBlue: b.filter(x => x.place === 'bag' && x.color === 'blue').length,
+        total: b.length
+      };
+    }
+
+    // Tap a ball: it flies into the bag until the bag has 10, then into the ones column.
+    function s14Tap(id) {
+      if (s14Busy) return;
+      const ball = state.s14.balls.find(b => b.id === id);
+      if (!ball || ball.place !== 'floor') return;
+      const c = s14Counts();
+      const dest = c.bag < 10 ? 'bag' : 'ones';
+      const slot = document.getElementById(dest === 'bag' ? `s14-bag-${c.bag}` : `s14-one-${c.ones}`);
+      const from = document.getElementById(`s14-ball-${id}`);
+      const finish = () => {
+        ball.place = dest;
+        s14Busy = false;
+        const n = s14Counts();
+        if (dest === 'bag') {
+          playCountChime(n.bag);
+          if (n.bag === 10) {
+            playSuccessFanfare();
+            showToast(t('১০টি বল = ১ দশক! ব্যাগ বাঁধা হলো 🎀', '10 balls = 1 ten! The bag is tied 🎀'), '🎒');
+          }
+        } else {
+          playCountChime(n.ones);
+        }
+        if (n.floor === 0) {
+          launchConfetti();
+          showToast(t(`১ দশক আর ${toNumLabel(n.ones)} একক = ${toNumLabel(10 + n.ones)}`, `1 ten and ${n.ones} ones = ${10 + n.ones}`), '🏅');
+        }
+        renderCurrentSlide();
+      };
+      if (!slot || !from) { finish(); return; }
+      s14Busy = true;
+      const a = from.getBoundingClientRect(), b = slot.getBoundingClientRect();
+      const ghost = from.cloneNode(true);
+      ghost.removeAttribute('id');
+      Object.assign(ghost.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', margin: 0, zIndex: 9999, pointerEvents: 'none' });
+      document.body.appendChild(ghost);
+      from.style.visibility = 'hidden';
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      const s = b.width / a.width;
+      ghost.animate([
+        { transform: 'translate(0,0) scale(1)' },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(1.15)`, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})` }
+      ], { duration: 480, easing: 'ease-in-out' }).onfinish = () => { ghost.remove(); finish(); };
+    }
+
+    // Teacher's "show me" button: moves the balls one by one.
+    function s14AutoPlay() {
+      if (s14AutoTimer) { clearInterval(s14AutoTimer); s14AutoTimer = null; renderCurrentSlide(); return; }
+      if (s14Counts().floor === 0) s14Setup(state.s14.mode, state.s14.balls.length);
+      renderCurrentSlide();
+      s14AutoTimer = setInterval(() => {
+        if (currentSlide !== 14) { clearInterval(s14AutoTimer); s14AutoTimer = null; return; }
+        if (s14Busy) return;
+        // fill the bag with pink first, then blue, so 7 + 3 is easy to see
+        const next = state.s14.balls.filter(b => b.place === 'floor').sort((p, q) => (p.color > q.color) - (p.color < q.color))[0];
+        if (!next) { clearInterval(s14AutoTimer); s14AutoTimer = null; renderCurrentSlide(); return; }
+        s14Tap(next.id);
+      }, 650);
+    }
+
+    function s14BallHtml(b, size, extra = '') {
+      const bg = b.color === 'pink' ? 'bg-pink-500' : 'bg-sky-500';
+      return `<span class="bead-3d ${bg} inline-block ${extra}" style="width:${size}px;height:${size}px"></span>`;
+    }
+
     function renderSlide14() {
-      const total = 10 + state.s14OnesCount;
+      if (!state.s14) s14Setup('14');
+      const c = s14Counts();
+      const full = c.bag === 10;
+      const done = c.floor === 0;
+      const ones = full ? c.ones : 0;
+      const bagBalls = state.s14.balls.filter(b => b.place === 'bag');
+      const oneBalls = state.s14.balls.filter(b => b.place === 'ones');
+      const is75 = state.s14.mode === '7+5';
+
+      const step = !full && is75
+        ? t(`ব্যাগে ${toNumLabel(c.bag)}টি আছে — ১০ হতে আর ${toNumLabel(10 - c.bag)}টি লাগবে! নীল বলে ছোঁয়াও`, `The bag has ${c.bag} — ${10 - c.bag} more make 10! Tap the blue balls`)
+        : !full
+        ? t(`ধাপ ১: বলে ছোঁয়াও — ১০টি বল দিয়ে ব্যাগ ভরো (${toNumLabel(c.bag)}/১০)`, `Step 1: Tap the balls — fill the bag with 10 (${c.bag}/10)`)
+        : !done
+          ? t('ধাপ ২: ব্যাগ ভরেছে = ১ দশক! বাকি বলগুলো একক ঘরে যাবে', 'Step 2: Bag full = 1 ten! The other balls go to the ones')
+          : t(`দারুণ! ১ দশক আর ${toNumLabel(ones)} একক = ${toNumLabel(10 + ones)}`, `Great! 1 ten and ${ones} ones = ${10 + ones}`);
+
+      const modeBtn = (key, label) => `
+        <button onclick="s14Setup('${key}'); playWoodPop(500); renderCurrentSlide();"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 ${state.s14.mode === key ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-purple-900 border-purple-200'}">${label}</button>`;
+
       return `
         <div class="flex flex-col justify-between h-full gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
             <div>
               <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-cyan-100 text-cyan-900">LEVEL 1A • CHAPTERS 07–10: PLACE VALUE (0–20) & ADDITION ACROSS TEN</span>
               <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('এক দশক ও চার একক = ১৪ এবং ৭ + ৩ + ২ = ১২', '1 Ten & 4 Ones = 14 and Bridging Across Ten (7 + 3 + 2 = 12)')}
+                ${t('দশের ব্যাগ: ১০টি একক মিলে ১টি দশক', 'The Ten Bag: 10 Ones Make 1 Ten')}
               </h2>
             </div>
-            <button onclick="state.s14OnesCount=0; state.s14Bridged=false; renderCurrentSlide();"
-              class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">🔄 ${t('রিসেট', 'Reset')}</button>
+            <div class="flex flex-wrap gap-1.5">
+              ${modeBtn('14', toNumLabel(14))}
+              ${modeBtn('7+5', `${toNumLabel(7)} + ${toNumLabel(5)}`)}
+              <button onclick="s14Setup('random', 11 + Math.floor(Math.random() * 9)); playWoodPop(520); renderCurrentSlide();"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 ${state.s14.mode === 'random' ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-purple-900 border-purple-200'}">🎲 ${t('নতুন', 'New')}</button>
+              <button onclick="s14AutoPlay()"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow">${s14AutoTimer ? '⏸ ' + t('থামো', 'Pause') : '▶ ' + t('দেখাও', 'Show me')}</button>
+              <button onclick="s14Setup(state.s14.mode, state.s14.balls.length); renderCurrentSlide();"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm">🔄</button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-auto items-stretch">
-            <div class="bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-purple-950 text-sm">🏅 ${t('১ দশক ও ৪ একক = ১৪', '1 Ten & 4 Ones = 14')}</span>
-                <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s14-unit" })}, "<div class=\\"bead-3d w-10 h-10 bg-pink-500\\"></div>")'
-                  class="draggable-item bead-3d px-3 py-1.5 bg-pink-500 text-white font-bold text-xs">+${toNumLabel(1)}</div>
-              </div>
+          <div class="text-center font-bold text-sm sm:text-base rounded-2xl py-2 px-3 ${done ? 'bg-emerald-100 text-emerald-900' : full ? 'bg-purple-100 text-purple-950' : 'bg-pink-100 text-pink-950'}">
+            ${step}
+          </div>
 
-              <div class="grid grid-cols-2 gap-3 my-2 text-center">
-                <div class="bg-white rounded-2xl p-3 border-2 border-purple-300">
-                  <div class="text-xs font-bold text-purple-800 mb-2">${t('দশক (Ten = ১০)', 'Ten (10)')}</div>
-                  ${renderMontessoriBeadBar(10, false)}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto items-stretch">
+            <!-- The play floor with scattered balls -->
+            <div class="lg:col-span-6 bg-emerald-50/90 border-3 border-emerald-200 rounded-3xl p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-emerald-950 text-sm">⚽ ${t('মাঠে ছড়ানো বল', 'Balls on the floor')}</span>
+                <span class="text-xs font-bold bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">${t('মোট', 'Total')}: ${toNumLabel(c.total)}${is75 ? ` (${toNumLabel(7)} + ${toNumLabel(5)})` : ''}</span>
+              </div>
+              <div class="relative flex-1 min-h-[220px] rounded-2xl bg-gradient-to-b from-emerald-100 to-lime-100 border-2 border-emerald-200">
+                ${state.s14.balls.map(b => b.place !== 'floor' ? '' : `
+                  <button id="s14-ball-${b.id}" onclick="s14Tap(${b.id})" aria-label="ball"
+                    class="absolute p-0 hover:scale-110 transition-transform" style="left:${b.x}%;top:${b.y}%">
+                    ${s14BallHtml(b, 34)}
+                  </button>`).join('')}
+                ${done ? `<div class="absolute inset-0 flex items-center justify-center text-emerald-700 font-bold text-sm">${t('সব বল গোছানো হয়েছে! 🎉', 'All balls are sorted! 🎉')}</div>` : ''}
+              </div>
+            </div>
+
+            <!-- Place-value chart: the bag lives under "Tens", loose balls under "Ones" -->
+            <div class="lg:col-span-6 bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-3 flex flex-col gap-2">
+              <div class="grid grid-cols-[3fr_2fr] gap-2 flex-1">
+                <div class="bg-white rounded-2xl border-2 border-purple-300 flex flex-col items-center p-2">
+                  <div class="font-bold text-purple-900 text-sm mb-1">${t('দশক', 'Tens')}</div>
+                  <div class="relative s14-bag" style="width:212px;height:150px">
+                    <svg viewBox="0 0 212 150" class="absolute inset-0 w-full h-full">
+                      <defs>
+                        <pattern id="s14mesh" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                          <line x1="0" y1="0" x2="0" y2="12" stroke="#A855F7" stroke-width="1" opacity="0.35"/>
+                        </pattern>
+                      </defs>
+                      <path d="M 52 30 Q 30 34 14 60 Q 4 96 22 126 Q 40 146 106 146 Q 172 146 190 126 Q 208 96 198 60 Q 182 34 160 30 Z"
+                        fill="rgba(243,232,255,0.55)" stroke="#9333EA" stroke-width="3"/>
+                      <path d="M 52 30 Q 30 34 14 60 Q 4 96 22 126 Q 40 146 106 146 Q 172 146 190 126 Q 208 96 198 60 Q 182 34 160 30 Z" fill="url(#s14mesh)"/>
+                      ${full
+                        ? `<path d="M 70 30 Q 106 6 142 30" fill="none" stroke="#9333EA" stroke-width="4"/>
+                           <path d="M 106 22 L 84 6 L 88 26 Z M 106 22 L 128 6 L 124 26 Z" fill="#EC4899" stroke="#9D174D" stroke-width="2"/>
+                           <circle cx="106" cy="22" r="6" fill="#F472B6" stroke="#9D174D" stroke-width="2"/>`
+                        : `<path d="M 52 30 Q 106 18 160 30" fill="none" stroke="#9333EA" stroke-width="3" stroke-dasharray="6 5"/>`}
+                    </svg>
+                    <div class="absolute grid grid-cols-5 gap-1.5" style="left:26px;top:52px">
+                      ${Array.from({ length: 10 }).map((_, i) => `
+                        <div id="s14-bag-${i}" class="w-[30px] h-[30px] rounded-full flex items-center justify-center ${bagBalls[i] ? '' : 'border-2 border-dashed border-purple-300'}">
+                          ${bagBalls[i] ? s14BallHtml(bagBalls[i], 30) : ''}
+                        </div>`).join('')}
+                    </div>
+                    ${full ? `<div class="absolute -right-1 -top-1 px-2 py-0.5 rounded-full bg-purple-600 text-white text-xs font-bold shadow">= ${toNumLabel(10)}</div>` : ''}
+                  </div>
+                  <div class="text-xs font-bold text-purple-800 mt-1">${t('ব্যাগে', 'In bag')}: ${toNumLabel(c.bag)}/১০
+                    ${is75 && c.bag ? ` <span class="text-pink-600">(${toNumLabel(c.bagPink)}</span> + <span class="text-sky-600">${toNumLabel(c.bagBlue)})</span>` : ''}</div>
                 </div>
-                <div data-dropzone="s14-ones-zone" class="bg-white rounded-2xl p-3 border-3 border-dashed border-pink-400">
-                  <div class="text-xs font-bold text-pink-800 mb-2">${t('একক (Ones)', 'Ones')}</div>
-                  <div class="flex flex-wrap justify-center gap-1.5 min-h-[32px]">
-                    ${Array.from({length: state.s14OnesCount}).map(()=>`<div class="bead-3d pop-in w-6 h-6 bg-pink-500"></div>`).join('')}
+
+                <div class="bg-white rounded-2xl border-2 border-pink-300 flex flex-col items-center p-2">
+                  <div class="font-bold text-pink-800 text-sm mb-1">${t('একক', 'Ones')}</div>
+                  <div class="grid grid-cols-2 gap-1.5 flex-1 content-start">
+                    ${Array.from({ length: 10 }).map((_, i) => `
+                      <div id="s14-one-${i}" class="w-[30px] h-[30px] rounded-full flex items-center justify-center ${oneBalls[i] ? '' : (full && i < c.ones + c.floor ? 'border-2 border-dashed border-pink-300' : '')}">
+                        ${oneBalls[i] ? s14BallHtml(oneBalls[i], 30) : ''}
+                      </div>`).join('')}
                   </div>
                 </div>
               </div>
 
-              <div class="text-center font-display text-2xl font-bold text-purple-900 bg-white py-2 rounded-2xl">
-                ${toNumLabel(10)} + ${toNumLabel(state.s14OnesCount)} = ${toNumLabel(total)}
-              </div>
-            </div>
-
-            <div class="bg-pink-50/90 border-3 border-pink-200 rounded-3xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-pink-950 text-sm">🌉 ${t('৭ + ৫-কে ৭ + ৩ + ২ হিসেবে ভেঙে যোগ', 'Addition across Ten: 7 + 5 = 7 + 3 + 2')}</span>
-                <button onclick="state.s14Bridged=!state.s14Bridged; playSuccessFanfare(); renderCurrentSlide();"
-                  class="px-3 py-1 rounded-xl bg-purple-600 text-white text-xs font-bold">
-                  ${state.s14Bridged ? t('আগের রূপ', 'Reset') : t('১০ পূর্ণ করো!', 'Bridge 10!')}
-                </button>
+              <!-- Digits under each column -->
+              <div class="grid grid-cols-[3fr_2fr] gap-2 text-center">
+                <div class="rounded-2xl bg-purple-600 text-white font-display text-4xl font-bold py-1">${full ? toNumLabel(1) : '–'}</div>
+                <div class="rounded-2xl bg-pink-500 text-white font-display text-4xl font-bold py-1">${full ? toNumLabel(ones) : '–'}</div>
               </div>
 
-              <div class="bg-white rounded-2xl p-3 border border-pink-200 my-2 text-center space-y-2">
-                <div class="flex justify-center gap-1.5">
-                  ${Array.from({length: 7}).map(()=>`<span class="bead-3d w-7 h-7 bg-pink-500"></span>`).join('')}
-                  ${Array.from({length: 3}).map(()=>`<span class="bead-3d w-7 h-7 ${state.s14Bridged ? 'bg-purple-600 ring-2 ring-purple-300' : 'bg-cyan-400'}"></span>`).join('')}
-                </div>
-                <div class="flex justify-center gap-1.5">
-                  ${Array.from({length: 2}).map(()=>`<span class="bead-3d w-7 h-7 bg-cyan-400"></span>`).join('')}
-                </div>
-              </div>
-
-              <div class="text-center font-display text-xl font-bold text-pink-900 bg-white py-2 rounded-2xl">
-                ${state.s14Bridged
-                  ? `(${toNumLabel(7)} + ${toNumLabel(3)}) + ${toNumLabel(2)} = ${toNumLabel(10)} + ${toNumLabel(2)} = ${toNumLabel(12)}`
-                  : `${toNumLabel(7)} + ${toNumLabel(5)} = ${toNumLabel(12)}`}
+              <div class="text-center font-display text-lg sm:text-2xl font-bold bg-white rounded-2xl py-2 border-2 border-purple-200 ${done ? 'text-emerald-700' : 'text-purple-900'}">
+                ${!full
+                  ? (is75
+                      ? `${toNumLabel(7)} + ${toNumLabel(c.bagBlue)} = ${toNumLabel(c.bag)} <span class="text-slate-400">… ${toNumLabel(10)}?</span>`
+                      : `${t('গুনে দেখি', 'Let us count')}: ${toNumLabel(c.bag)}`)
+                  : is75
+                    ? `${toNumLabel(7)} + ${toNumLabel(5)} = (${toNumLabel(7)} + ${toNumLabel(3)}) + ${toNumLabel(2)} = ${toNumLabel(10)} + ${toNumLabel(ones)}${done ? ` = <span class="text-purple-700">${toNumLabel(1)}</span><span class="text-pink-600">${toNumLabel(ones)}</span>` : ''}`
+                    : `${toNumLabel(10)} + ${toNumLabel(ones)}${done ? ` = <span class="text-purple-700">${toNumLabel(1)}</span><span class="text-pink-600">${toNumLabel(ones)}</span>` : ''}`}
               </div>
             </div>
           </div>
@@ -2469,7 +2873,7 @@
             <div class="bg-purple-50/95 border-3 border-purple-200 rounded-3xl p-4 flex flex-col justify-between">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-purple-950 text-sm">💰 ${t('টাকা গোনা', 'Counting Money')}</h3>
-                <button onclick="state.s15TakaTotal=0; renderCurrentSlide();" class="text-[11px] font-bold text-rose-600">${t('মুছুন', 'Clear')}</button>
+                <button onclick="state.s15TakaTotal=0; state.s15Coins=[]; renderCurrentSlide();" class="text-[11px] font-bold text-rose-600">${t('মুছুন', 'Clear')}</button>
               </div>
               <div class="flex justify-center gap-2 my-1">
                 ${[1, 2, 5].map(tk => `
@@ -2479,8 +2883,24 @@
                   </div>
                 `).join('')}
               </div>
-              <div data-dropzone="s15-wallet" class="bg-white border-2 border-dashed border-purple-500 rounded-2xl p-2.5 text-center">
-                <span class="font-display text-lg font-bold text-purple-900">${t('মোট:', 'Total:')} ৳${toNumLabel(state.s15TakaTotal)}</span>
+              <!-- See-through money bag: coins pile up inside it -->
+              <div data-dropzone="s15-wallet" class="relative mx-auto rounded-3xl transition" style="width:180px;height:150px">
+                <svg viewBox="0 0 180 150" class="absolute inset-0 w-full h-full">
+                  <path d="M 62 34 Q 70 22 62 12 L 118 12 Q 110 22 118 34" fill="rgba(255,255,255,0.6)" stroke="#7C3AED" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M 58 34 L 122 34" stroke="#EC4899" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M 62 36 Q 14 60 18 104 Q 22 144 90 144 Q 158 144 162 104 Q 166 60 118 36 Z"
+                    fill="rgba(237,233,254,0.45)" stroke="#7C3AED" stroke-width="3"/>
+                  <path d="M 40 70 Q 34 90 40 112" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+                </svg>
+                <div class="absolute flex flex-wrap-reverse justify-center content-start gap-1" style="left:30px;right:30px;bottom:12px;top:52px">
+                  ${state.s15Coins.map(v => `
+                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-2 border-amber-600 text-[11px] font-bold text-amber-950 flex items-center justify-center shadow pop-in">৳${toNumLabel(v)}</span>
+                  `).join('')}
+                </div>
+                ${state.s15Coins.length === 0 ? `<div class="absolute inset-x-0 text-center text-[11px] font-bold text-purple-500" style="top:80px">${t('টাকা এখানে রাখো', 'Drop money here')}</div>` : ''}
+              </div>
+              <div class="text-center font-display text-lg font-bold ${state.s15TakaTotal === 10 ? 'text-emerald-700' : 'text-purple-900'}">
+                ${t('ব্যাগে মোট:', 'Total in bag:')} ৳${toNumLabel(state.s15TakaTotal)}
               </div>
             </div>
           </div>
@@ -2525,9 +2945,9 @@
 
               <div class="bg-white rounded-2xl p-3.5 border border-purple-200 my-2 space-y-3">
                 <div>
-                  <div class="text-xs font-bold text-purple-800 mb-1">A = ${toNumLabel(a)}</div>
+                  <div class="text-xs font-bold text-pink-800 mb-1">A = ${toNumLabel(a)}</div>
                   <div class="flex gap-1">
-                    ${Array.from({length: a}).map(()=>`<div class="h-8 flex-1 max-w-[34px] rounded-lg bg-purple-600 border border-white shadow-xs"></div>`).join('')}
+                    ${Array.from({length: a}).map(()=>`<div class="h-8 flex-1 max-w-[34px] rounded-lg bg-pink-500 border border-white shadow-xs"></div>`).join('')}
                   </div>
                 </div>
 
