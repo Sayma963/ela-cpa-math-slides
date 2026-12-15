@@ -1227,8 +1227,8 @@
       s10RightCount: 3,
       s10CompareSolved: false,
       s10RaceStatus: 'ready',
-      s10Pos: { bunny: 4, duck: 4, puppy: 4 },
-      s10Badges: { bunny: null, duck: null, puppy: null },
+      s10Pos: { bunny: 4, duck: 4, turtle: 4 },
+      s10Badges: { bunny: null, duck: null, turtle: null },
       s11Pink: 0,
       s11Purple: 0,
       s12RemovedCount: 0,
@@ -1316,18 +1316,18 @@
     function startAnimalRace() {
       if (state.s10RaceStatus === 'running') return;
       state.s10RaceStatus = 'running';
-      state.s10Pos = { bunny: 4, duck: 4, puppy: 4 };
-      state.s10Badges = { bunny: null, duck: null, puppy: null };
+      state.s10Pos = { bunny: 4, duck: 4, turtle: 4 };
+      state.s10Badges = { bunny: null, duck: null, turtle: null };
       playWoodPop(560);
       renderCurrentSlide();
 
       clearInterval(raceInterval);
       raceInterval = setInterval(() => {
-        state.s10Pos.puppy = Math.min(84, state.s10Pos.puppy + 5.0 + Math.random() * 1.2);
-        state.s10Pos.duck = Math.min(84, state.s10Pos.duck + 3.8 + Math.random() * 1.0);
-        state.s10Pos.bunny = Math.min(84, state.s10Pos.bunny + 2.7 + Math.random() * 0.9);
+        state.s10Pos.bunny = Math.min(84, state.s10Pos.bunny + 5.4 + Math.random() * 1.2);
+        state.s10Pos.duck = Math.min(84, state.s10Pos.duck + 3.6 + Math.random() * 1.0);
+        state.s10Pos.turtle = Math.min(84, state.s10Pos.turtle + 2.2 + Math.random() * 0.8);
 
-        if (state.s10Pos.bunny >= 84 && state.s10Pos.duck >= 84 && state.s10Pos.puppy >= 84) {
+        if (state.s10Pos.bunny >= 84 && state.s10Pos.duck >= 84 && state.s10Pos.turtle >= 84) {
           clearInterval(raceInterval);
           state.s10RaceStatus = 'finished';
           playSuccessFanfare();
@@ -1394,11 +1394,11 @@
 
       if (payload.type === 's10-medal' && zone.startsWith('s10-racer-')) {
         const racer = zone.replace('s10-racer-', '');
-        const expected = { puppy: 1, duck: 2, bunny: 3 }[racer];
+        const expected = { bunny: 1, duck: 2, turtle: 3 }[racer];
         if (payload.rank === expected) {
           state.s10Badges[racer] = payload.rank;
           playCountChime(payload.rank * 2);
-          if (state.s10Badges.puppy === 1 && state.s10Badges.duck === 2 && state.s10Badges.bunny === 3) {
+          if (state.s10Badges.bunny === 1 && state.s10Badges.duck === 2 && state.s10Badges.turtle === 3) {
             playSuccessFanfare();
             launchConfetti();
           }
@@ -2275,7 +2275,7 @@
       const racers = [
         { id: 'bunny', icon: '🐰', bn: 'খরগোশ', en: 'Bunny', pos: state.s10Pos.bunny, badge: state.s10Badges.bunny, laneBg: 'bg-pink-50 border-pink-300' },
         { id: 'duck', icon: '🦆', bn: 'হাঁসছানা', en: 'Duckling', pos: state.s10Pos.duck, badge: state.s10Badges.duck, laneBg: 'bg-purple-50 border-purple-300' },
-        { id: 'puppy', icon: '🐶', bn: 'কুকুরছানা', en: 'Puppy', pos: state.s10Pos.puppy, badge: state.s10Badges.puppy, laneBg: 'bg-cyan-50 border-cyan-300' }
+        { id: 'turtle', icon: '🐢', bn: 'কচ্ছপ', en: 'Turtle', pos: state.s10Pos.turtle, badge: state.s10Badges.turtle, laneBg: 'bg-cyan-50 border-cyan-300' }
       ];
 
       const rankLabels = {
