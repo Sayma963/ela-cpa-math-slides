@@ -2385,8 +2385,8 @@
     // ===== COURSE PLAN: chapter books (PDF) =====
     const COURSE_PDFS = [
       { file: 'pdfs/chapter-01-number-sense-bn.pdf', ch: '01', bn: 'সংখ্যার ধারণা ও গণনা', en: 'Number Sense and Counting', lang: 'বাংলা', grad: 'from-pink-500 to-rose-400', ready: true },
-      { file: 'pdfs/chapter-01-number-sense-en.pdf', ch: '01', bn: 'সংখ্যার ধারণা ও গণনা', en: 'Number Sense and Counting', lang: 'English', grad: 'from-purple-600 to-fuchsia-500', ready: false },
-      { file: 'pdfs/chapter-02-comparing-ordering-bn.pdf', ch: '02', bn: 'তুলনা, ক্রম ও ক্রমবাচক সংখ্যা', en: 'Comparing, Ordering and Ordinal Numbers', lang: 'বাংলা', grad: 'from-cyan-500 to-sky-400', ready: false }
+      { file: 'pdfs/chapter-01-number-sense-en.pdf', ch: '01', bn: 'সংখ্যার ধারণা ও গণনা', en: 'Number Sense and Counting', lang: 'English', grad: 'from-purple-600 to-fuchsia-500', ready: true },
+      { file: 'pdfs/chapter-02-comparing-ordering-bn.pdf', ch: '02', bn: 'তুলনা, ক্রম ও ক্রমবাচক সংখ্যা', en: 'Comparing, Ordering and Ordinal Numbers', lang: 'বাংলা', grad: 'from-cyan-500 to-sky-400', ready: true }
     ];
     function openPdf(i) {
       const d = COURSE_PDFS[i];
@@ -2684,7 +2684,7 @@
             <div class="bg-pink-50/90 border-2 border-pink-200 rounded-2xl p-3 space-y-1.5">
               ${ch1to7.map(([num, en, bn]) => `
                 <div class="bg-white px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 text-xs shadow-xs">
-                  <div><span class="font-display font-bold text-pink-600 mr-1.5">${num}</span><strong class="text-slate-800">${en}</strong>${num === '01' ? ` <button onclick="openPdf(0)" class="ml-1 px-1.5 py-0.5 rounded-md bg-pink-100 text-pink-800 text-[10px] font-bold">📖 PDF</button>` : ''}</div>
+                  <div><span class="font-display font-bold text-pink-600 mr-1.5">${num}</span><strong class="text-slate-800">${en}</strong>${num === '01' || num === '02' ? ` <button onclick="openPdf(${num === '02' ? 2 : (lang === 'bn' ? 0 : 1)})" class="ml-1 px-1.5 py-0.5 rounded-md bg-pink-100 text-pink-800 text-[10px] font-bold">📖 PDF</button>` : ''}</div>
                   <span class="text-slate-600 text-right">${lang === 'bn' ? bn : ''}</span>
                 </div>
               `).join('')}
