@@ -67,6 +67,25 @@
     /* Slide 5: the 2 extra beads slide in and join the 5 */
     @keyframes joinIn { 0% { transform: translateX(60px); opacity: 0; } 70% { transform: translateX(-6px); opacity: 1; } 100% { transform: translateX(0); } }
     .s4-join { animation: joinIn 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+    /* CPA + bar model simulations */
+    @keyframes s4GlowPulse { 0%, 100% { box-shadow: 0 0 0 3px #fbbf24, 0 0 12px 4px rgba(251, 191, 36, 0.65); } 50% { box-shadow: 0 0 0 5px #f59e0b, 0 0 22px 8px rgba(245, 158, 11, 0.85); } }
+    .s4-glow { animation: s4GlowPulse 0.8s ease-in-out infinite !important; transform: scale(1.1); position: relative; z-index: 3; }
+    @keyframes s4SvgGlow { 0%, 100% { filter: drop-shadow(0 0 4px #fbbf24); } 50% { filter: drop-shadow(0 0 10px #f59e0b) brightness(1.15); } }
+    .s4-sglow { animation: s4SvgGlow 0.8s ease-in-out infinite; }
+    .s4-pop { animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    @keyframes s4Dash { to { stroke-dashoffset: -24; } }
+    .s4-flow { stroke-dasharray: 6 6; animation: s4Dash 0.9s linear infinite; }
+    @keyframes s4Bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .s4-invite { animation: s4Bob 1.3s ease-in-out infinite; }
+    @keyframes s4Nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.45); } 50% { box-shadow: 0 0 0 7px rgba(219, 39, 119, 0); } }
+    .s4-nudge { animation: s4Nudge 1.6s ease-in-out infinite; }
+    .s4-wedge { transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1); }
+    @keyframes s4CutLine { from { stroke-dashoffset: 110; } to { stroke-dashoffset: 0; } }
+    .s4-cut { stroke-dasharray: 110; animation: s4CutLine 0.5s ease-out both; }
+    .brace-up { border: 3px solid currentColor; border-bottom: 0; height: 10px; border-radius: 10px 10px 0 0; }
+    .brace-down { border: 3px solid currentColor; border-top: 0; height: 10px; border-radius: 0 0 10px 10px; }
+    @keyframes bmMerge { to { border-color: transparent; } }
+    .bm-merge { animation: bmMerge 0.6s ease 0.2s forwards; }
 
     /* Welcome fairy */
     @keyframes fairyFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -1215,8 +1234,8 @@
 
     const state = {
       s0Tab: 'highlights', // 'highlights' | 'teaching'
-      s4Stage: 'concrete',
-      s4ExtraMode: '5+2',
+      s4: null,             // CPA simulation, set up on first view
+      bm: null,             // bar model simulation
       s5Category: 'beads',
       s5TrayItems: [],
       s6BondPart1: 0,
@@ -1249,32 +1268,32 @@
     };
 
     const slidesMeta = [
-      { bn: '০. শিক্ষক পরিচিতি', en: '0. Instructor Profile', icon: '🧕' },
-      { bn: '১. পরিচিতি ও স্বাগতম', en: '1. Welcome & Cover', icon: '🐦' },
-      { bn: '২. আমাদের শিক্ষাদর্শ', en: '2. Our Philosophy', icon: '💡' },
-      { bn: '৩. শিক্ষণ পদ্ধতি', en: '3. Methodology', icon: '🧭' },
-      { bn: '৪. CPA ৩ ধাপ ও তুলনা', en: '4. CPA 3 Steps & Alignment', icon: '🧩' },
-      { bn: '৫. মন্টেসরি উপকরণ ট্রে', en: '5. Montessori Tray', icon: '📿' },
-      { bn: '৬. Number Bonds ও Make 10', en: '6. Number Bonds & Ten', icon: '🔟' },
-      { bn: '৭. একই অঙ্ক, ৩ কৌশল', en: '7. Multiple Strategies', icon: '📊' },
-      { bn: '৮. Level 1A কারিকুলাম', en: '8. Level 1A (14 Units)', icon: '📚' },
-      { bn: '৯. গণনা (০–১০ বিড়ালছানা)', en: '9. Counting Kittens (0-10)', icon: '🐾' },
-      { bn: '১০. বেশি-কম ও দৌড় প্রতিযোগিতা', en: '10. Compare & Animal Race', icon: '🏁' },
-      { bn: '১১. যোগ ও Number Bond (৯)', en: '11. Addition & Bonds (9)', icon: '➕' },
-      { bn: '১২. স্বচ্ছ ঝুড়িতে বিয়োগ (৮-২)', en: '12. Basket Subtraction', icon: '🧺' },
-      { bn: '১৩. প্যাটার্ন ট্রেন ও অবস্থান', en: '13. Patterns & Spatial', icon: '🚂' },
-      { bn: '১৪. স্থানীয় মান (১০+৪=১৪)', en: '14. Place Value (0-20)', icon: '🏅' },
-      { bn: '১৫. পরিমাপ, ঘড়ি ও টাকা', en: '15. Ruler, Clock & Money', icon: '⏰' },
-      { bn: '১৬. অনুপাতিক বার মডেল ও গ্রাফ', en: '16. Proportional Bar Model', icon: '📈' },
-      { bn: '১৭. Level 1B (০–১০০)', en: '17. Level 1B (0-100)', icon: '📘' },
-      { bn: '১৮. Level 1B ডেমো', en: '18. Level 1B Demo', icon: '💯' },
-      { bn: '১৯. ২ বছরের রোডম্যাপ', en: '19. Two-Year Roadmap', icon: '🗺️' },
-      { bn: '২০. চূড়ান্ত লক্ষ্য', en: '20. Expected Outcomes', icon: '🎓' }
+      { bn: 'শিক্ষক পরিচিতি', en: 'Instructor Profile', icon: '🧕', render: renderSlide0_TeacherIntro },
+      { bn: 'পরিচিতি ও স্বাগতম', en: 'Welcome & Cover', icon: '🧚', render: renderSlide1 },
+      { bn: 'আমাদের শিক্ষাদর্শ', en: 'Our Philosophy', icon: '💡', render: renderSlide2 },
+      { bn: 'শিক্ষণ পদ্ধতি', en: 'Methodology', icon: '🧭', render: renderSlide3 },
+      { bn: 'CPA সিমুলেশন', en: 'CPA Simulation', icon: '🧩', render: renderSlide4 },
+      { bn: 'মন্টেসরি উপকরণ ট্রে', en: 'Montessori Tray', icon: '📿', render: renderSlide5 },
+      { bn: 'একই অঙ্ক, ৩ কৌশল', en: 'Multiple Strategies', icon: '📊', render: renderSlide7 },
+      { bn: 'Level 1A কারিকুলাম', en: 'Level 1A (14 Units)', icon: '📚', render: renderSlide8 },
+      { bn: 'গণনা (০–১০ বিড়ালছানা)', en: 'Counting Kittens (0-10)', icon: '🐾', render: renderSlide9 },
+      { bn: 'বেশি-কম ও দৌড় প্রতিযোগিতা', en: 'Compare & Animal Race', icon: '🏁', render: renderSlide10 },
+      { bn: 'স্বচ্ছ ঝুড়িতে বিয়োগ (৮-২)', en: 'Basket Subtraction', icon: '🧺', render: renderSlide12 },
+      { bn: 'প্যাটার্ন ট্রেন ও অবস্থান', en: 'Patterns & Spatial', icon: '🚂', render: renderSlide13 },
+      { bn: 'স্থানীয় মান (১০+৪=১৪)', en: 'Place Value (0-20)', icon: '🏅', render: renderSlide14 },
+      { bn: 'পরিমাপ, ঘড়ি ও টাকা', en: 'Ruler, Clock & Money', icon: '⏰', render: renderSlide15 },
+      { bn: 'বার মডেল সিমুলেশন', en: 'Bar Model Simulation', icon: '📏', render: renderSlideBarModel },
+      { bn: 'কোর্স প্ল্যান (PDF)', en: 'Course Plan (PDF)', icon: '📖', render: renderSlideCoursePlan },
+      { bn: 'Level 1B (০–১০০)', en: 'Level 1B (0-100)', icon: '📘', render: renderSlide17 },
+      { bn: '২ বছরের রোডম্যাপ', en: 'Two-Year Roadmap', icon: '🗺️', render: renderSlide19 },
+      { bn: 'চূড়ান্ত লক্ষ্য', en: 'Expected Outcomes', icon: '🎓', render: renderSlide20 }
     ];
+    // Menu label: the same number as the "Slide N / M" counter.
+    function slideLabel(idx) { const m = slidesMeta[idx]; return `${toNumLabel(idx + 1)}. ${lang === 'bn' ? m.bn : m.en}`; }
 
     function initNavigationUI() {
       const sel = document.getElementById('slideJumpSelect');
-      sel.innerHTML = slidesMeta.map((s, idx) => `<option value="${idx}">${lang === 'bn' ? s.bn : s.en}</option>`).join('');
+      sel.innerHTML = slidesMeta.map((s, idx) => `<option value="${idx}">${slideLabel(idx)}</option>`).join('');
     }
 
     function renderSlidePills() {
@@ -1287,7 +1306,7 @@
               : 'bg-white/90 text-slate-700 border-purple-200 hover:bg-pink-50'
           }">
           <span>${s.icon}</span>
-          <span>${lang === 'bn' ? s.bn : s.en}</span>
+          <span>${slideLabel(idx)}</span>
         </button>
       `).join('');
 
@@ -1771,101 +1790,668 @@
     }
 
     // SLIDE 4: CPA 3 Steps (Rubik's Cube & Bird -> Square Blocks -> Abstract Numbers + 5+2 / 5+7 Alignment)
-    function renderSlide4() {
-      const st = state.s4Stage;
-      const is5Plus2 = state.s4ExtraMode === '5+2';
+    // ===== Shared: step bar for step-by-step simulations =====
+    function renderStepBar(o) {
+      const last = o.steps.length - 1;
       return `
-        <div class="flex flex-col justify-between h-full gap-3">
+        <div class="flex flex-col md:flex-row items-center gap-2 md:gap-3 bg-gradient-to-r from-purple-50 via-pink-50 to-cyan-50 border-2 border-purple-200 rounded-2xl px-3 py-2">
+          <div class="flex items-center gap-1 shrink-0">
+            ${o.steps.map((st, i) => `
+              <button onclick="${o.go}(${i})" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold transition ${i === o.cur ? 'bg-purple-600 text-white shadow' : i < o.cur ? 'bg-purple-200 text-purple-900' : 'bg-white text-slate-400 border border-slate-200'}">
+                <span>${toNumLabel(i + 1)}</span><span class="hidden sm:inline">${t(st.bn, st.en)}</span>
+              </button>${i < last ? '<span class="text-slate-300 text-xs">›</span>' : ''}`).join('')}
+          </div>
+          <p class="flex-1 text-xs sm:text-sm font-bold text-slate-700 text-center md:text-left leading-snug">${o.text}</p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="${o.reset}()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold">↺ ${t('আবার', 'Restart')}</button>
+            <button onclick="${o.go}(${o.cur - 1})" ${o.cur === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-white border border-purple-200 text-purple-800 text-xs font-bold disabled:opacity-40">◀</button>
+            <button onclick="${o.go}(${o.cur + 1})" ${o.cur === last ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs sm:text-sm font-bold shadow disabled:opacity-40 ${o.cur < last ? 's4-nudge' : ''}">${t('পরের ধাপ', 'Next step')} ▶</button>
+          </div>
+        </div>`;
+    }
+
+    // Light up elements for a moment (works for HTML and SVG).
+    function s4Flash(selector, ms = 2200) {
+      document.querySelectorAll(selector).forEach(el => {
+        const cls = (el instanceof SVGElement && el.tagName.toLowerCase() !== 'svg') ? 's4-sglow' : 's4-glow';
+        el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), ms);
+      });
+    }
+    // Light groups one after another with a counting chime.
+    function s4Sequence(selectors, done) {
+      selectors.forEach((sel, k) => setTimeout(() => { playCountChime(k + 1); s4Flash(sel, 950); }, k * 430));
+      if (done) setTimeout(done, selectors.length * 430 + 150);
+    }
+    // Fly a copy of each `from` element to its `to` element.
+    function flyGhosts(pairs, stagger = 260) {
+      pairs.forEach(([fromId, toId], i) => {
+        const from = document.getElementById(fromId), to = document.getElementById(toId);
+        if (!from || !to) return;
+        const r1 = from.getBoundingClientRect(), r2 = to.getBoundingClientRect();
+        const g = from.cloneNode(true);
+        g.removeAttribute('id'); g.removeAttribute('onclick');
+        Object.assign(g.style, { position: 'fixed', left: r1.left + 'px', top: r1.top + 'px', width: r1.width + 'px', height: r1.height + 'px', margin: 0, zIndex: 9999, pointerEvents: 'none' });
+        document.body.appendChild(g);
+        const dx = r2.left + r2.width / 2 - (r1.left + r1.width / 2), dy = r2.top + r2.height / 2 - (r1.top + r1.height / 2);
+        const sc = Math.max(0.3, r2.width / r1.width);
+        g.animate([
+          { transform: 'translate(0,0) scale(1)', opacity: 1 },
+          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 50}px) scale(1.12)`, opacity: 1, offset: 0.5 },
+          { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, opacity: 0.15 }
+        ], { duration: 650, delay: i * stagger, easing: 'ease-in-out', fill: 'both' }).onfinish = () => g.remove();
+      });
+    }
+
+    // ===== SLIDE 5: CPA simulation (counting/addition and fractions) =====
+    const S4_STEPS = [
+      { bn: 'বস্তু', en: 'Object' },
+      { bn: 'ছবি', en: 'Picture' },
+      { bn: 'সংখ্যা', en: 'Symbol' },
+      { bn: 'মানে', en: 'Meaning' }
+    ];
+    function s4State() {
+      if (!state.s4) state.s4 = { mode: 'add', step: 0, enter: null, a: 3, b: 2, counted: [], parts: 2, cut: false, cutAnim: false, taken: [] };
+      return state.s4;
+    }
+    function s4Go(step) {
+      const s = s4State();
+      step = Math.max(0, Math.min(S4_STEPS.length - 1, step));
+      if (step === s.step) return;
+      const forward = step > s.step;
+      if (s.mode === 'frac' && step >= 1 && !s.cut) { s.cut = true; s.taken = Array(s.parts).fill(false); }
+      if (s.mode === 'frac' && step >= 2 && !s.taken.some(Boolean)) s.taken[0] = true;
+      if (s.mode === 'add' && step >= 1 && s.counted.length < s.a + s.b) s.counted = Array.from({ length: s.a + s.b }, (_, i) => i);
+      s.step = step; s.enter = forward ? step : null;
+      playWoodPop(380 + step * 80);
+      renderCurrentSlide();
+      s.enter = null;
+      if (!forward) return;
+      if (step === 1 && s.mode === 'add') flyGhosts(Array.from({ length: s.a + s.b }, (_, i) => [`s4-obj-${i}`, `s4-blk-${i}`]));
+      if (step === 2) setTimeout(() => playCountChime(5), 300);
+      if (step === 3) setTimeout(() => playMagicSparkle(), 200);
+    }
+    function s4Reset() {
+      const s = s4State();
+      Object.assign(s, { step: 0, enter: null, counted: [], cut: false, taken: [] });
+      playWoodPop(420); renderCurrentSlide();
+    }
+    function s4SetMode(m) {
+      const s = s4State();
+      if (s.mode === m) return;
+      s.mode = m; Object.assign(s, { step: 0, counted: [], cut: false, taken: [] });
+      playWoodPop(520); renderCurrentSlide();
+    }
+    function s4Change(key, d) {
+      const s = s4State();
+      const lim = key === 'a' ? [1, 5] : [1, 4];
+      s[key] = Math.max(lim[0], Math.min(lim[1], s[key] + d));
+      s.counted = s.step >= 1 ? Array.from({ length: s.a + s.b }, (_, i) => i) : [];
+      playCountChime(s[key]); renderCurrentSlide();
+    }
+    function s4CountTap(i) {
+      const s = s4State();
+      if (s.counted.includes(i)) { (i < s.a ? playBirdChirp : playKittenMeow)(); s4Flash(`#s4-obj-${i}`, 700); return; }
+      s.counted.push(i);
+      const n = s.counted.length;
+      playCountChime(n);
+      renderCurrentSlide();
+      if (n === s.a + s.b) setTimeout(() => {
+        playSuccessFanfare();
+        showToast(t(`মোট ${toNumLabel(n)}টি! এবার "পরের ধাপ" — ছবিতে যাই`, `${n} in all! Now "Next step" — to the picture`), '🎉');
+      }, 250);
+    }
+    // Fractions: pick how many equal parts, cut, and take parts.
+    function s4Parts(n) {
+      const s = s4State();
+      s.parts = n; s.cut = false; s.taken = [];
+      if (s.step > 0) { s.cut = true; s.taken = Array(n).fill(false); s.taken[0] = s.step >= 2; }
+      playCountChime(n); renderCurrentSlide();
+    }
+    function s4Cut() {
+      const s = s4State();
+      s.cut = true; s.cutAnim = true; s.taken = Array(s.parts).fill(false);
+      playWoodPop(300); renderCurrentSlide(); s.cutAnim = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.querySelectorAll('[data-s4explode]').forEach(g => { g.style.transform = g.dataset.s4explode; });
+      }));
+      setTimeout(() => showToast(t(`${toNumLabel(s.parts)}টি সমান ভাগ! একটা ভাগে চাপ দিয়ে নাও`, `${s.parts} equal parts! Tap one to take it`), '🍕'), 500);
+    }
+    function s4Take(k) {
+      const s = s4State();
+      if (!s.cut) { s4Cut(); return; }
+      s.taken[k] = !s.taken[k];
+      const n = s.taken.filter(Boolean).length;
+      s.taken[k] ? playCountChime(n + 1) : playWoodPop(300);
+      renderCurrentSlide();
+    }
+    function s4FracName(k, n) {
+      if (k === 0) return t('এখনো কোনো ভাগ নিইনি', 'No part taken yet');
+      if (k === n) return t('সবগুলো ভাগ = পুরো পিৎজা = ১', 'All parts = the whole pizza = 1');
+      const names = {
+        '1/2': ['অর্ধেক (আধা)', 'one half'], '1/3': ['এক-তৃতীয়াংশ', 'one third'], '2/3': ['দুই-তৃতীয়াংশ', 'two thirds'],
+        '1/4': ['এক-চতুর্থাংশ (সিকি)', 'one quarter'], '2/4': ['দুই-চতুর্থাংশ = অর্ধেক!', 'two quarters = one half!'], '3/4': ['তিন-চতুর্থাংশ (পৌনে)', 'three quarters']
+      }[`${k}/${n}`];
+      return names ? t(names[0], names[1]) : '';
+    }
+    function s4Symbol(key) {
+      const s = s4State();
+      if (s.mode === 'add') {
+        if (key === 'a') { playBirdChirp(); s4Flash('[data-s4g="a"]'); showToast(t(`"${toNumLabel(s.a)}" মানে ${toNumLabel(s.a)}টি পাখি`, `"${s.a}" means ${s.a} birds`), '🐦'); }
+        if (key === 'b') { playKittenMeow(); s4Flash('[data-s4g="b"]'); showToast(t(`"${toNumLabel(s.b)}" মানে ${toNumLabel(s.b)}টি বিড়ালছানা`, `"${s.b}" means ${s.b} kittens`), '🐱'); }
+        if (key === 'plus') { playWoodPop(600); s4Flash('[data-s4g]', 1500); showToast(t('"+" মানে দুই দলকে একসাথে মেলানো', '"+" means putting the groups together'), '➕'); }
+        if (key === 'eq' || key === 'sum') {
+          const n = s.a + s.b;
+          s4Sequence(Array.from({ length: n }, (_, i) => `[data-s4i="${i}"]`), () => {
+            playSuccessFanfare();
+            showToast(t(`"${toNumLabel(n)}" মানে সব মিলিয়ে ${toNumLabel(n)}টি — পাখি আর বিড়াল একসাথে`, `"${n}" means ${n} in all`), '🌟');
+          });
+        }
+      } else {
+        const k = s.taken.filter(Boolean).length;
+        if (key === 'num') {
+          if (!k) { playGentleTryAgain(); showToast(t('আগে পিৎজার একটা ভাগ নাও', 'Take a slice first'), '🍕'); return; }
+          playCountChime(k); s4Flash('[data-s4t="1"]');
+          showToast(t(`ওপরের "${toNumLabel(k)}" মানে আমরা ${toNumLabel(k)}টি ভাগ নিয়েছি`, `Top "${k}" means we took ${k} part(s)`), '👆');
+        }
+        if (key === 'den') {
+          s4Sequence(Array.from({ length: s.parts }, (_, i) => `[data-s4p="${i}"]`), () =>
+            showToast(t(`নিচের "${toNumLabel(s.parts)}" মানে পুরোটা ${toNumLabel(s.parts)}টি সমান ভাগে কাটা`, `Bottom "${s.parts}" means ${s.parts} equal parts in all`), '🍕'));
+        }
+      }
+    }
+
+    function s4WedgePath(k, n, r) {
+      const a0 = (-90 + 360 * k / n) * Math.PI / 180, a1 = (-90 + 360 * (k + 1) / n) * Math.PI / 180;
+      const p = (a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+      return `M0 0 L${p(a0)} A${r} ${r} 0 0 1 ${p(a1)} Z`;
+    }
+    function s4PizzaArt() {
+      const pep = [[-38, -40], [30, -48], [52, 8], [10, 30], [-44, 22], [-6, -12], [-20, 56], [44, 50], [0, -66], [-64, -8]];
+      const basil = [[-20, -38, 30], [44, -22, -40], [24, 58, 15], [-56, 42, -20], [62, 30, 60]];
+      return `
+        <circle r="96" fill="url(#s4pzCrust)"/>
+        <circle r="83" fill="#dc2626"/>
+        <circle r="79" fill="url(#s4pzCheese)"/>
+        ${[[-30, -10, 16, 10], [20, 18, 14, 9], [-8, 44, 12, 8], [40, -30, 13, 8], [-50, -40, 10, 7]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fef3c7" opacity="0.7"/>`).join('')}
+        ${pep.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#b91c1c"/><circle cx="${x - 3}" cy="${y - 3}" r="2" fill="#7f1d1d"/><circle cx="${x + 4}" cy="${y + 2}" r="1.6" fill="#7f1d1d"/><circle cx="${x - 3}" cy="${y - 4}" r="4" fill="#fff" opacity="0.18"/>`).join('')}
+        ${basil.map(([x, y, rot]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="3.6" fill="#16a34a" transform="rotate(${rot} ${x} ${y})"/>`).join('')}
+        ${[[14, -28], [-30, 40], [58, -12], [-60, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="#1f2937" stroke-width="2.4"/>`).join('')}`;
+    }
+    function s4PizzaSVG(s) {
+      const n = s.parts;
+      const defs = `<defs>
+        <radialGradient id="s4pzCrust" r="0.5"><stop offset="0.82" stop-color="#f59e0b"/><stop offset="0.93" stop-color="#d97706"/><stop offset="1" stop-color="#92400e"/></radialGradient>
+        <radialGradient id="s4pzCheese" r="0.5"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24"/></radialGradient>
+        ${s.cut ? Array.from({ length: n }, (_, k) => `<clipPath id="s4clip${k}"><path d="${s4WedgePath(k, n, 100)}"/></clipPath>`).join('') : ''}
+      </defs>`;
+      if (!s.cut) {
+        return `<svg viewBox="-112 -112 224 224" class="w-44 h-44 lg:w-52 lg:h-52 drop-shadow-md">${defs}<g data-s4p="all" role="button" onclick="s4Cut()" style="cursor:pointer">${s4PizzaArt()}</g></svg>`;
+      }
+      const wedges = Array.from({ length: n }, (_, k) => {
+        const mid = (-90 + 360 * (k + 0.5) / n) * Math.PI / 180;
+        const off = s.taken[k] ? 15 : 5;
+        const tf = `translate(${(off * Math.cos(mid)).toFixed(1)}px, ${(off * Math.sin(mid)).toFixed(1)}px)`;
+        const tx = (52 * Math.cos(mid)).toFixed(1), ty = (52 * Math.sin(mid)).toFixed(1);
+        return `<g class="s4-wedge" role="button" data-s4p="${k}" data-s4t="${s.taken[k] ? 1 : 0}" onclick="s4Take(${k})"
+            ${s.cutAnim ? `data-s4explode="${tf}" style="cursor:pointer"` : `style="cursor:pointer; transform:${tf}"`}>
+          <g clip-path="url(#s4clip${k})">${s4PizzaArt()}</g>
+          <path d="${s4WedgePath(k, n, 96)}" fill="none" stroke="#7c2d12" stroke-width="2"/>
+          ${s.taken[k] ? `<circle cx="${tx}" cy="${ty}" r="13" fill="#fff" stroke="#db2777" stroke-width="3"/><path d="M${tx - 6} ${ty} l4 4.5 l8 -9" fill="none" stroke="#db2777" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        </g>`;
+      }).join('');
+      const cuts = s.cutAnim ? Array.from({ length: n }, (_, k) => {
+        const a = (-90 + 360 * k / n) * Math.PI / 180;
+        return `<line x1="0" y1="0" x2="${(100 * Math.cos(a)).toFixed(1)}" y2="${(100 * Math.sin(a)).toFixed(1)}" stroke="#fff" stroke-width="3" class="s4-cut" style="animation-delay:${k * 120}ms"/>`;
+      }).join('') : '';
+      return `<svg viewBox="-112 -112 224 224" class="w-44 h-44 lg:w-52 lg:h-52 drop-shadow-md overflow-visible">${defs}${wedges}${cuts}</svg>`;
+    }
+
+    function renderSlide4() {
+      const s = s4State();
+      const isAdd = s.mode === 'add';
+      const n = s.a + s.b;
+      const k = s.taken.filter(Boolean).length;
+      const pop = (step, delay) => s.enter === step ? `s4-pop" style="animation-delay:${delay}ms` : '';
+
+      const panel = (idx, chip, chipCls, ringCls, hint, body) => {
+        const open = s.step >= idx;
+        const focus = s.step === idx || s.step === 3;
+        return `
+          <div class="relative rounded-3xl p-3 flex flex-col items-center text-center border-[3px] transition-all ${open ? `${ringCls} bg-white ${focus ? 'shadow-lg' : 'shadow-sm'}` : 'border-dashed border-slate-300 bg-slate-50/70'}">
+            <span class="px-2.5 py-0.5 rounded-full text-white text-xs font-bold ${chipCls} ${open ? '' : 'opacity-40'}">${chip}</span>
+            <p class="text-[11px] sm:text-xs font-bold mt-1 ${open ? 'text-slate-600' : 'text-slate-400'}">${hint}</p>
+            <div class="flex-1 w-full flex flex-col items-center justify-center gap-2 min-h-[12.5rem] pt-1">
+              ${open ? body : `<div class="text-5xl font-display font-extrabold text-slate-300">?</div><p class="text-[11px] text-slate-400 font-bold">${t(`ধাপ ${toNumLabel(idx + 1)}-এ খুলবে`, `Opens at step ${idx + 1}`)}</p>`}
+            </div>
+          </div>`;
+      };
+      const bridge = (idx) => {
+        const on = s.step >= idx;
+        return `<div class="flex items-center justify-center md:w-9 py-0.5 md:py-0">
+          <svg viewBox="0 0 40 24" class="w-9 h-6 rotate-90 md:rotate-0 ${on ? 'text-purple-500' : 'text-slate-300'}">
+            <path d="M3 12 H29" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" class="${on ? 's4-flow' : ''}"/>
+            <path d="M25 4 L36 12 L25 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg></div>`;
+      };
+      const stepper = (key, label, cls) => `
+        <div class="flex items-center gap-1 text-[11px] font-bold ${cls}">
+          <span>${label}</span>
+          <button onclick="s4Change('${key}',-1)" class="w-5 h-5 rounded-full bg-white border border-current leading-none">−</button>
+          <button onclick="s4Change('${key}',1)" class="w-5 h-5 rounded-full bg-white border border-current leading-none">+</button>
+        </div>`;
+
+      let concrete, pictorial, abstract;
+      if (isAdd) {
+        const obj = (i) => {
+          const bird = i < s.a, ci = s.counted.indexOf(i);
+          return `<button id="s4-obj-${i}" data-s4i="${i}" data-s4g="${bird ? 'a' : 'b'}" onclick="s4CountTap(${i})"
+              class="relative rounded-xl transition-transform hover:scale-105 ring-[3px] ${bird ? 'ring-pink-400' : 'ring-cyan-400'}">
+            <img src="${bird ? 'real-bird.webp' : 'real-cat.webp'}" alt="${bird ? t('পাখি', 'bird') : t('বিড়ালছানা', 'kitten')}" draggable="false" class="w-14 h-14 lg:w-16 lg:h-16 object-cover rounded-xl block">
+            ${ci >= 0 ? `<span class="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-amber-400 text-amber-950 text-[11px] font-extrabold flex items-center justify-center shadow pop-in">${toNumLabel(ci + 1)}</span>` : ''}
+          </button>`;
+        };
+        const allCounted = s.counted.length === n;
+        concrete = `
+          <div class="w-full flex flex-col gap-1.5">
+            ${stepper('a', `🐦 ${t('পাখি', 'Birds')}`, 'text-pink-700 justify-center')}
+            <div class="flex flex-wrap justify-center gap-1.5">${Array.from({ length: s.a }, (_, i) => obj(i)).join('')}</div>
+            <div class="font-display font-extrabold text-purple-500 leading-none">+</div>
+            ${stepper('b', `🐱 ${t('বিড়ালছানা', 'Kittens')}`, 'text-cyan-700 justify-center')}
+            <div class="flex flex-wrap justify-center gap-1.5">${Array.from({ length: s.b }, (_, i) => obj(s.a + i)).join('')}</div>
+          </div>
+          <p class="text-[11px] font-bold ${allCounted ? 'text-green-700' : 'text-slate-500'}">${allCounted
+            ? t(`✔ গুনে দেখলাম: মোট ${toNumLabel(n)}টি`, `✔ Counted: ${n} in all`)
+            : t(`👆 প্রতিটা ছবিতে চাপ দিয়ে গুনি (${toNumLabel(s.counted.length)}/${toNumLabel(n)})`, `👆 Tap each one to count (${s.counted.length}/${n})`)}</p>`;
+
+        const block = (i) => {
+          const bird = i < s.a;
+          return `<div id="s4-blk-${i}" data-s4i="${i}" data-s4g="${bird ? 'a' : 'b'}" class="cpa-block ${n > 6 ? 'w-9 h-9 lg:w-10 lg:h-10' : 'w-10 h-10 lg:w-12 lg:h-12'} rounded-lg border-2 text-white ${bird ? 'bg-pink-500 border-pink-700' : 'bg-cyan-500 border-cyan-700'} ${pop(1, i * 260 + 560)}">${bird ? getBirdShapeSVG() : getCatShapeSVG()}</div>`;
+        };
+        const showBraces = s.step >= 2;
+        const group = (from, count, color, label) => `
+          <div class="flex flex-col items-center gap-1">
+            <div class="flex gap-0.5">${Array.from({ length: count }, (_, i) => block(from + i)).join('')}</div>
+            ${showBraces ? `<div class="w-full brace-down ${color} ${pop(2, 150)}"></div><span class="font-display font-extrabold text-lg leading-none ${color} ${pop(2, 250)}">${label}</span>` : ''}
+          </div>`;
+        pictorial = `
+          <div class="inline-flex flex-col items-stretch">
+            ${showBraces ? `<span class="font-display font-extrabold text-lg leading-none text-purple-700 text-center ${pop(2, 450)}">${toNumLabel(n)}</span><div class="brace-up text-purple-600 mb-1 ${pop(2, 400)}"></div>` : ''}
+            <div class="flex items-start gap-2">
+              ${group(0, s.a, 'text-pink-600', toNumLabel(s.a))}
+              ${group(s.a, s.b, 'text-cyan-600', toNumLabel(s.b))}
+            </div>
+          </div>
+          <p class="text-[11px] font-bold text-slate-600">${t('১টি বস্তু = ১টি ব্লক — রং আর ছায়া দেখে চেনা যায় কে কোনটা', '1 object = 1 block — colour and shadow show which is which')}</p>`;
+
+        const sym = (val, key, cls, label, i) => `
+          <button onclick="s4Symbol('${key}')" class="flex flex-col items-center px-1 rounded-xl hover:bg-slate-50 ${s.step === 3 ? 's4-invite' : ''} ${pop(2, 200 + i * 220)}" ${s.step === 3 ? `style="animation-delay:${i * 150}ms"` : ''}>
+            <span class="font-display text-5xl lg:text-6xl font-extrabold leading-tight ${cls}">${val}</span>
+            <span class="text-[10px] font-bold text-slate-500">${label}</span>
+          </button>`;
+        abstract = `
+          <div class="flex items-start justify-center gap-0.5">
+            ${sym(toNumLabel(s.a), 'a', 'text-pink-600', t('পাখি', 'birds'), 0)}
+            ${sym('+', 'plus', 'text-slate-400', t('মিলাও', 'join'), 1)}
+            ${sym(toNumLabel(s.b), 'b', 'text-cyan-600', t('বিড়াল', 'kittens'), 2)}
+            ${sym('=', 'eq', 'text-slate-400', t('সমান', 'equals'), 3)}
+            ${sym(toNumLabel(n), 'sum', 'text-purple-700', t('মোট', 'total'), 4)}
+          </div>
+          <p class="text-[11px] font-bold ${s.step === 3 ? 'text-amber-700' : 'text-slate-600'}">${s.step === 3
+            ? t('👆 যেকোনো সংখ্যায় চাপ দাও — দেখো সে কী বোঝায়', '👆 Tap any symbol — see what it means')
+            : t('ছবি ছাড়াই সংখ্যা দিয়ে লিখলাম', 'Written with numbers, no pictures needed')}</p>`;
+      } else {
+        const partsBtns = [2, 3, 4].map(p => `<button onclick="s4Parts(${p})" class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${s.parts === p ? 'bg-amber-500 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300'}">${t(`${toNumLabel(p)} ভাগ`, `${p} parts`)}</button>`).join('');
+        concrete = `
+          <div class="flex items-center gap-1">${partsBtns}</div>
+          ${s4PizzaSVG(s)}
+          ${s.cut
+            ? `<p class="text-[11px] font-bold text-slate-600">${t(`👆 একটা ভাগে চাপ দাও — তুমি নাও! (নিলাম ${toNumLabel(k)}টি)`, `👆 Tap a slice to take it! (taken ${k})`)}</p>`
+            : `<button onclick="s4Cut()" class="px-3 py-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold shadow s4-nudge">🔪 ${t('সমান ভাগে কাটো', 'Cut into equal parts')}</button>`}`;
+
+        const sectors = Array.from({ length: s.parts }, (_, i) => `<path role="button" onclick="s4Take(${i})" data-s4p="${i}" data-s4t="${s.taken[i] ? 1 : 0}" d="${s4WedgePath(i, s.parts, 50)}" fill="${s.taken[i] ? '#ec4899' : '#ffffff'}" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round" style="cursor:pointer"/>`).join('');
+        const cells = Array.from({ length: s.parts }, (_, i) => `<div role="button" onclick="s4Take(${i})" data-s4p="${i}" data-s4t="${s.taken[i] ? 1 : 0}" class="flex-1 h-full cursor-pointer ${i ? 'border-l-[3px] border-purple-600' : ''} ${s.taken[i] ? 'bg-pink-500' : 'bg-white'}"></div>`).join('');
+        pictorial = `
+          <svg viewBox="-56 -56 112 112" class="w-32 h-32 ${pop(1, 200)}">${sectors}</svg>
+          <div class="flex w-56 h-10 rounded-lg overflow-hidden border-[3px] border-purple-600 ${pop(1, 450)}">${cells}</div>
+          <p class="text-[11px] font-bold text-slate-600">${t('একই পিৎজা — এখন সহজ বৃত্ত আর বার। রঙিন = যা নিলাম', 'Same pizza — now a plain circle and bar. Coloured = taken')}</p>`;
+
+        abstract = `
+          <div class="flex items-center gap-3">
+            <div class="flex flex-col items-center ${pop(2, 200)}">
+              <button onclick="s4Symbol('num')" class="font-display text-6xl font-extrabold text-pink-600 leading-none px-2 rounded-xl hover:bg-pink-50 ${s.step === 3 ? 's4-invite' : ''}">${toNumLabel(k)}</button>
+              <div class="w-20 h-2 bg-slate-700 rounded my-1.5"></div>
+              <button onclick="s4Symbol('den')" class="font-display text-6xl font-extrabold text-purple-700 leading-none px-2 rounded-xl hover:bg-purple-50 ${s.step === 3 ? 's4-invite' : ''}" ${s.step === 3 ? 'style="animation-delay:200ms"' : ''}>${toNumLabel(s.parts)}</button>
+            </div>
+            <div class="text-left text-[11px] font-bold leading-tight flex flex-col gap-12 ${pop(2, 500)}">
+              <span class="text-pink-700">← ${t('কয়টা ভাগ নিলাম', 'parts taken')}</span>
+              <span class="text-purple-700">← ${t('মোট সমান ভাগ', 'equal parts in all')}</span>
+            </div>
+          </div>
+          <p class="text-sm font-extrabold text-slate-800">${s4FracName(k, s.parts)}</p>
+          <p class="text-[11px] font-bold ${s.step === 3 ? 'text-amber-700' : 'text-slate-500'}">${s.step === 3
+            ? t('👆 ওপরের বা নিচের সংখ্যায় চাপ দাও', '👆 Tap the top or bottom number')
+            : t('ভগ্নাংশ = এক জিনিসের সমান ভাগের কয়টা', 'A fraction = how many of the equal parts')}</p>`;
+      }
+
+      const narr = isAdd ? [
+        t('ধাপ ১ — বস্তু: আসল পাখি আর বিড়ালছানা। প্রতিটায় চাপ দিয়ে গুনি: ১, ২, ৩…', 'Step 1 — Object: real birds and kittens. Tap each one to count: 1, 2, 3…'),
+        t('ধাপ ২ — ছবি (সেতু): প্রতিটা পাখি আর বিড়াল উড়ে গিয়ে একটা করে ব্লক হলো। ১টা বস্তু = ১টা ব্লক।', 'Step 2 — Picture (the bridge): each animal flies over and becomes one block. 1 object = 1 block.'),
+        t(`ধাপ ৩ — সংখ্যা: ব্লকের দল গুনে লিখি — ${toNumLabel(s.a)} + ${toNumLabel(s.b)} = ${toNumLabel(n)}। এবার আর ছবি লাগে না!`, `Step 3 — Symbol: count the groups and write ${s.a} + ${s.b} = ${n}. No pictures needed now!`),
+        t('ধাপ ৪ — মানে: সংখ্যা একটা বার্তা। যেকোনো সংখ্যায় চাপ দাও — পাখি, বিড়াল আর ব্লক একসাথে জ্বলে উঠবে।', 'Step 4 — Meaning: a number is a message. Tap any symbol — the animals and blocks it stands for light up.')
+      ] : [
+        t('ধাপ ১ — বস্তু: একটা আসল পিৎজা। কয় ভাগ হবে বেছে নাও, সমান ভাগে কাটো, তারপর একটা ভাগ নাও।', 'Step 1 — Object: a real pizza. Choose the parts, cut it equally, then take a slice.'),
+        t('ধাপ ২ — ছবি (সেতু): একই পিৎজা এখন সাধারণ বৃত্ত আর বার — যে ভাগ নিয়েছি সেটা রঙিন।', 'Step 2 — Picture (the bridge): the same pizza as a plain circle and bar — the taken parts are coloured.'),
+        t('ধাপ ৩ — সংখ্যা: নিচে মোট সমান ভাগ, ওপরে কয়টা নিলাম — এটাই ভগ্নাংশ।', 'Step 3 — Symbol: bottom = equal parts in all, top = parts taken. That is a fraction.'),
+        t('ধাপ ৪ — মানে: ভগ্নাংশের ওপরের বা নিচের সংখ্যায় চাপ দাও — পিৎজার কোন অংশ বোঝায় দেখো।', 'Step 4 — Meaning: tap the top or bottom number to see which part of the pizza it means.')
+      ];
+
+      return `
+        <div class="flex flex-col h-full gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
             <div>
-              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-pink-100 text-pink-800">03 / VISUAL METHOD • CPA</span>
+              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-pink-100 text-pink-800">03 / VISUAL METHOD • CPA ${t('সিমুলেশন', 'SIMULATION')}</span>
               <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('CPA: বাস্তব বস্তু (পাখি ও বিড়াল) → ব্লক চিত্র → সংখ্যা', 'CPA: Real Objects (Birds & Cats) → Block Picture → Symbols')}
+                ${t('CPA: বস্তু → ছবি → সংখ্যা — সংখ্যা যেন একটা বার্তা', 'CPA: Object → Picture → Symbol — a number is a message')}
               </h2>
             </div>
-
             <div class="flex gap-1.5 bg-purple-100 p-1 rounded-2xl border border-purple-200">
-              <button onclick="state.s4ExtraMode='5+2'; playCountChime(7); renderCurrentSlide();"
-                class="px-3 py-1 rounded-xl text-xs font-bold transition ${is5Plus2 ? 'bg-purple-600 text-white shadow' : 'text-purple-900'}">
-                5 + 2 = 7
-              </button>
-              <button onclick="state.s4ExtraMode='5+7'; playCountChime(10); renderCurrentSlide();"
-                class="px-3 py-1 rounded-xl text-xs font-bold transition ${!is5Plus2 ? 'bg-pink-600 text-white shadow' : 'text-purple-900'}">
-                5 + 7 = 12
-              </button>
+              <button onclick="s4SetMode('add')" class="px-3 py-1 rounded-xl text-xs font-bold transition ${isAdd ? 'bg-purple-600 text-white shadow' : 'text-purple-900'}">🐦 ${t('গণনা ও যোগ', 'Counting & adding')}</button>
+              <button onclick="s4SetMode('frac')" class="px-3 py-1 rounded-xl text-xs font-bold transition ${!isAdd ? 'bg-pink-600 text-white shadow' : 'text-purple-900'}">🍕 ${t('ভগ্নাংশ', 'Fractions')}</button>
             </div>
           </div>
 
-          <!-- 3 CPA Cards: Concrete (Rubik's Cubes & Birds) -> Pictorial (Square Blocks) -> Abstract (Numbers) -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div onclick="state.s4Stage='concrete'; playWoodPop(420); renderCurrentSlide();"
-              class="cursor-pointer rounded-2xl p-3 border-3 transition ${st==='concrete' ? 'border-pink-500 bg-pink-50 shadow-md' : 'border-slate-200 bg-white/80'} flex flex-col items-center text-center">
-              <span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold">1. Concrete (${t('বাস্তব বস্তু', 'Real Objects')})</span>
-              <div class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 my-2">
-                ${Array.from({length: 3}).map(() => `<img src="real-bird.webp" alt="${t('পাখি', 'bird')}" class="w-12 h-12 sm:w-[3.25rem] sm:h-[3.25rem] object-cover rounded-xl border-2 border-white shadow">`).join('')}
-                <span class="font-bold text-lg text-purple-800 px-0.5">+</span>
-                ${Array.from({length: 2}).map(() => `<img src="real-cat.webp" alt="${t('বিড়াল', 'cat')}" class="w-12 h-12 sm:w-[3.25rem] sm:h-[3.25rem] object-cover rounded-xl border-2 border-white shadow">`).join('')}
-              </div>
-              <p class="text-xs font-bold text-slate-700">${t('৩টি পাখি ও ২টি বিড়ালছানা — বাস্তব জীবনের ছবি দেখে গণনা', '3 birds & 2 kittens — counting real-life things')}</p>
-              <p class="text-[9px] text-slate-400 mt-1 leading-tight">Photos: Francis C. Franklin (CC BY-SA 3.0), Marie-Lan Nguyen (CC BY 2.5), Wikimedia Commons</p>
-            </div>
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch flex-1">
+            ${panel(0, `১ · Concrete · ${t('বস্তু', 'Object')}`, 'bg-pink-500', 'border-pink-400', t('হাতে ধরা যায়, গোনা যায়', 'Real things we can touch and count'), concrete)}
+            ${bridge(1)}
+            ${panel(1, `২ · Pictorial · ${t('ছবি', 'Picture')}`, 'bg-purple-600', 'border-purple-400', `🌉 ${t('বস্তু আর সংখ্যার মাঝে সেতু', 'The bridge between object and number')}`, pictorial)}
+            ${bridge(2)}
+            ${panel(2, `৩ · Abstract · ${t('সংখ্যা', 'Symbol')}`, 'bg-cyan-600', 'border-cyan-400', t('ছোট্ট প্রতীক, কিন্তু পুরো গল্পটা বলে', 'A tiny symbol that tells the whole story'), abstract)}
+          </div>
 
-            <div onclick="state.s4Stage='pictorial'; playWoodPop(500); renderCurrentSlide();"
-              class="cursor-pointer rounded-2xl p-3 border-3 transition ${st==='pictorial' ? 'border-purple-500 bg-purple-50 shadow-md' : 'border-slate-200 bg-white/80'} flex flex-col items-center text-center">
-              <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-xs font-bold">2. Pictorial (${t('ব্লক চিত্র', 'Block Picture')})</span>
-              <div class="my-2.5 bg-white px-3 py-2 rounded-xl border-2 border-purple-400 flex items-center gap-1.5">
-                ${Array.from({length: 3}).map(() => `<div class="cpa-block w-10 h-10 rounded-lg bg-pink-500 border-2 border-pink-700 text-white">${getBirdShapeSVG()}</div>`).join('')}
-                <span class="font-bold text-slate-400 px-0.5">|</span>
-                ${Array.from({length: 2}).map(() => `<div class="cpa-block w-10 h-10 rounded-lg bg-cyan-500 border-2 border-cyan-700 text-white">${getCatShapeSVG()}</div>`).join('')}
-              </div>
-              <p class="text-xs font-bold text-slate-700">${t('প্রতিটি পাখি ও বিড়াল = একটি ব্লক (ভিতরে তার ছায়া)', 'Each bird & cat = one block (its shadow inside)')}</p>
-            </div>
+          ${renderStepBar({ steps: S4_STEPS, cur: s.step, go: 's4Go', reset: 's4Reset', text: narr[s.step] })}
+        </div>`;
+    }
 
-            <div onclick="state.s4Stage='abstract'; playSuccessFanfare(); renderCurrentSlide();"
-              class="cursor-pointer rounded-2xl p-3 border-3 transition ${st==='abstract' ? 'border-cyan-500 bg-cyan-50 shadow-md' : 'border-slate-200 bg-white/80'} flex flex-col items-center text-center">
-              <span class="px-2.5 py-0.5 rounded-full bg-cyan-600 text-white text-xs font-bold">3. Abstract (${t('সংখ্যা প্রতীক', 'Number Symbols')})</span>
-              <div class="my-2 font-display text-3xl font-extrabold text-slate-800">
-                <span class="text-pink-600">${toNumLabel(3)}</span> + <span class="text-cyan-600">${toNumLabel(2)}</span> = <span class="text-purple-700">${toNumLabel(5)}</span>
-              </div>
-              <p class="text-xs font-bold text-slate-700">${t('পরিমাণের ধারণা থেকে সংখ্যার প্রতীকে যোগ', 'Moving from visual blocks to abstract numbers')}</p>
+    // ===== BAR MODEL SIMULATION =====
+    const BM_STEPS = [
+      { bn: 'গল্প', en: 'Story' },
+      { bn: 'ঘর', en: 'Units' },
+      { bn: 'বার', en: 'Bar' },
+      { bn: 'প্রশ্ন ?', en: 'Question' },
+      { bn: 'উত্তর', en: 'Answer' }
+    ];
+    function bmState() {
+      if (!state.bm) state.bm = { model: 'whole', p: 3, q: 2, step: 0, enter: null };
+      return state.bm;
+    }
+    function bmGo(step) {
+      const s = bmState();
+      step = Math.max(0, Math.min(BM_STEPS.length - 1, step));
+      if (step === s.step) return;
+      const forward = step > s.step;
+      s.step = step; s.enter = forward ? step : null;
+      playWoodPop(380 + step * 70);
+      renderCurrentSlide();
+      s.enter = null;
+      if (!forward) return;
+      if (step === 1) {
+        const pairs = [];
+        const rows = bmRows(s);
+        rows.forEach((r, ri) => { if (!r.hidden) for (let i = 0; i < r.n; i++) pairs.push([`bm-m-${ri}-${i}`, `bm-c-${ri}-${i}`]); });
+        flyGhosts(pairs, 170);
+      }
+      if (step === 3) setTimeout(() => playCountChime(3), 200);
+      if (step === 4) setTimeout(() => { playSuccessFanfare(); launchConfetti(); }, 350);
+    }
+    function bmReset() { const s = bmState(); s.step = 0; playWoodPop(420); renderCurrentSlide(); }
+    function bmModel(m) { const s = bmState(); if (s.model === m) return; s.model = m; s.step = 0; playWoodPop(520); renderCurrentSlide(); }
+    function bmChange(key, d) {
+      const s = bmState();
+      const lim = key === 'p' ? [1, 6] : [1, 5];
+      s[key] = Math.max(lim[0], Math.min(lim[1], s[key] + d));
+      playCountChime(s[key]); renderCurrentSlide();
+    }
+    // Who has how many mangoes, per model. `hidden`: the unknown amount (shown as a basket with "?").
+    function bmRows(s) {
+      const { p, q } = s;
+      if (s.model === 'whole') return [{ who: t('মিনা', 'Mina'), n: p, col: 'pink' }, { who: t('রাজু', 'Raju'), n: q, col: 'cyan' }];
+      if (s.model === 'part') return [{ who: t('মিনা', 'Mina'), n: p, col: 'pink' }, { who: t('রাজু', 'Raju'), n: q, col: 'cyan', hidden: true }];
+      return [{ who: t('মিনা', 'Mina'), n: p + q, col: 'pink' }, { who: t('রাজু', 'Raju'), n: p, col: 'cyan' }];
+    }
+    function getMangoSVG(cls) {
+      return `<svg viewBox="0 0 40 40" class="${cls}" aria-hidden="true">
+        <path d="M21 8 C31 7 37 17 35 26 C33 35 23 38 15 35 C7 32 4 22 8 15 C11 10 15 8 21 8Z" fill="#fbbf24"/>
+        <path d="M35 26 C33 35 23 38 15 35 C22 34 30 30 33 20 C34 22 35 24 35 26Z" fill="#f97316" opacity="0.75"/>
+        <ellipse cx="15" cy="16" rx="4" ry="2.4" fill="#fff" opacity="0.45" transform="rotate(-35 15 16)"/>
+        <path d="M21 8 C21 5 22 3 24 2" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M23 5 C27 1 33 2 35 4 C31 7 26 7 23 5Z" fill="#16a34a"/>
+      </svg>`;
+    }
+    function renderSlideBarModel() {
+      const s = bmState();
+      const { p, q, step } = s;
+      const rows = bmRows(s);
+      const total = p + q;
+      const pop = (st, delay) => s.enter === st ? `s4-pop" style="animation-delay:${delay}ms` : '';
+      const N = (x) => toNumLabel(x);
+      const story = {
+        whole: t(`মিনার কাছে ${N(p)}টি আম, রাজুর কাছে ${N(q)}টি আম। দুজনের মোট কয়টি আম?`, `Mina has ${p} mangoes and Raju has ${q}. How many mangoes in all?`),
+        part: t(`মিনা আর রাজুর মোট ${N(total)}টি আম। মিনার কাছে ${N(p)}টি। রাজুর কাছে কয়টি?`, `Mina and Raju have ${total} mangoes in all. Mina has ${p}. How many does Raju have?`),
+        compare: t(`মিনার কাছে ${N(total)}টি আম, রাজুর কাছে ${N(p)}টি। মিনার কাছে কয়টি বেশি?`, `Mina has ${total} mangoes, Raju has ${p}. How many more does Mina have?`)
+      }[s.model];
+      const answer = s.model === 'whole' ? total : q;
+      const eq = s.model === 'whole'
+        ? [N(p), '+', N(q), '=', step >= 4 ? N(total) : '?']
+        : [N(total), '−', N(p), '=', step >= 4 ? N(q) : '?'];
+
+      // Concrete: mango rows
+      const mango = (ri, i) => `<span id="bm-m-${ri}-${i}" class="inline-block ${step >= 1 ? 'opacity-40' : ''}">${getMangoSVG('w-9 h-9 lg:w-11 lg:h-11')}</span>`;
+      const concrete = rows.map((r, ri) => `
+        <div class="flex items-center gap-2">
+          <span class="w-14 shrink-0 text-xs font-extrabold ${r.col === 'pink' ? 'text-pink-700' : 'text-cyan-700'}">${ri ? '👦' : '👧'} ${r.who}</span>
+          <div class="flex flex-wrap gap-0.5 items-center">
+            ${r.hidden
+              ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-100 border-2 border-dashed border-amber-400 text-amber-800 font-extrabold text-xl">🧺 ?</span>`
+              : Array.from({ length: r.n }, (_, i) => mango(ri, i)).join('')}
+          </div>
+        </div>`).join('') + (s.model === 'part' ? `<p class="text-[11px] font-bold text-slate-500 pl-16">${t(`দুজনের মোট: ${N(total)}টি`, `Together: ${total}`)}</p>` : '');
+
+      // Bars
+      const U = 100 / total;
+      const cell = (id, cls, showMango, last) => `<div ${id ? `id="${id}"` : ''} class="flex-1 h-full flex items-center justify-center ${last ? '' : 'border-r-2'} ${cls}">${showMango ? getMangoSVG('w-7 h-7 opacity-90') : ''}</div>`;
+      // One segment of a bar: units with dividers (step 1), merging (step 2), plain with a number (step 2+).
+      const segment = (ri, n, col, opts = {}) => {
+        const fill = opts.unknown ? 'bg-white border-[3px] border-dashed border-cyan-500' : col === 'pink' ? 'bg-pink-500' : 'bg-cyan-500';
+        const divider = opts.unknown ? 'border-cyan-300' : 'border-white/90';
+        const merged = step >= 2;
+        const cells = Array.from({ length: n }, (_, i) => {
+          const id = opts.unknown ? '' : `bm-c-${ri}-${(opts.offset || 0) + i}`;
+          const anim = s.enter === 2 ? 'bm-merge' : merged ? 'border-transparent' : '';
+          return cell(id, `${divider} ${anim} ${s.enter === 1 && !opts.unknown ? 's4-pop' : ''}`, !merged && !opts.unknown, i === n - 1)
+            .replace('class="', s.enter === 1 && !opts.unknown ? `style="animation-delay:${i * 170 + 450}ms" class="` : 'class="');
+        }).join('');
+        const label = opts.unknown
+          ? (step >= 3 ? `<span class="absolute inset-0 flex items-center justify-center font-display font-extrabold text-3xl ${step >= 4 ? 'text-cyan-700' : 'text-amber-500'} ${s.enter >= 3 ? 's4-pop' : ''}">${step >= 4 ? N(answer) : '?'}</span>` : '')
+          : (merged ? `<span class="absolute inset-0 flex items-center justify-center font-display font-extrabold text-3xl text-white drop-shadow ${pop(2, 500)}">${N(n)}</span>` : '');
+        return `<div class="relative h-full flex ${fill} ${opts.round || ''}" style="width:${n * U}%">${cells}${label}</div>`;
+      };
+      const braceUp = (fromU, lenU, text, cls, show, enterStep) => show ? `
+        <div class="absolute bottom-0 flex flex-col items-center ${cls}" style="left:${fromU * U}%; width:${lenU * U}%">
+          <span class="font-display font-extrabold text-2xl leading-none ${s.enter === enterStep ? 's4-pop' : ''}">${text}</span>
+          <div class="w-full brace-up mt-0.5"></div>
+        </div>` : '';
+      const braceDown = (fromU, lenU, text, cls, show, enterStep) => show ? `
+        <div class="absolute top-0 flex flex-col items-center ${cls}" style="left:${fromU * U}%; width:${lenU * U}%">
+          <div class="w-full brace-down"></div>
+          <span class="font-display font-extrabold text-2xl leading-none mt-0.5 ${s.enter === enterStep ? 's4-pop' : ''}">${text}</span>
+        </div>` : '';
+      const nameRow = (items) => `<div class="flex text-xs font-extrabold mt-1">${items.map(([n, txt, cls]) => `<div class="text-center ${cls}" style="width:${n * U}%">${txt}</div>`).join('')}</div>`;
+
+      let bars;
+      if (step === 0) {
+        bars = `<div class="h-full min-h-[9rem] flex flex-col items-center justify-center text-center text-slate-400 font-bold text-sm gap-1">
+          <span class="text-4xl">📏</span>${t('"পরের ধাপ" চাপলে প্রতিটা আম একটা ঘর হয়ে বারে বসবে', 'Press "Next step": each mango becomes one box in the bar')}</div>`;
+      } else if (s.model !== 'compare') {
+        const unknownWhole = s.model === 'whole';
+        bars = `
+          <div class="relative h-14">
+            ${unknownWhole
+              ? braceUp(0, total, step >= 4 ? N(total) : '?', step >= 4 ? 'text-purple-700' : 'text-amber-500', step >= 3, step >= 4 ? 4 : 3)
+              : braceUp(0, total, t(`মোট ${N(total)}`, `total ${total}`), 'text-purple-700', step >= 2, 2)}
+          </div>
+          <div class="flex h-16 rounded-xl overflow-hidden shadow-md">
+            ${segment(0, p, 'pink')}
+            ${segment(1, q, 'cyan', { unknown: s.model === 'part' })}
+          </div>
+          ${nameRow([[p, `👧 ${rows[0].who}`, 'text-pink-700'], [q, `👦 ${rows[1].who}`, 'text-cyan-700']])}`;
+      } else {
+        bars = `
+          <div class="grid grid-cols-[3.6rem_1fr] items-center gap-x-2 gap-y-1">
+            <span class="text-[11px] font-extrabold text-pink-700">👧 ${rows[0].who}</span>
+            <div class="flex h-14 rounded-xl overflow-hidden shadow-md" style="width:100%">${segment(0, total, 'pink')}</div>
+            <span></span>
+            <div class="relative h-11">${braceDown(p, q, step >= 4 ? N(q) : '?', step >= 4 ? 'text-cyan-700' : 'text-amber-500', step >= 3, step >= 4 ? 4 : 3)}</div>
+            <span class="text-[11px] font-extrabold text-cyan-700">👦 ${rows[1].who}</span>
+            <div class="flex h-14" style="width:100%">
+              ${segment(1, p, 'cyan', { round: 'rounded-xl overflow-hidden shadow-md' })}
+              ${step >= 3 ? `<div class="h-full ml-1 rounded-xl border-[3px] border-dashed border-amber-400 bg-amber-50 flex items-center justify-center text-amber-600 text-[11px] font-bold ${s.enter === 3 ? 's4-pop' : ''}" style="width:calc(${q * U}% - 0.25rem)">${t('বেশি', 'more')}</div>` : ''}
+            </div>
+          </div>
+          ${step >= 3 ? `<p class="text-[11px] font-bold text-purple-700 text-center mt-1 ${pop(3, 300)}">${t(`প্রথম ${N(p)}টি দুজনেরই সমান — বাকি অংশটাই "কত বেশি"`, `The first ${p} match — the rest is "how many more"`)}</p>` : ''}`;
+      }
+
+      const narr = [
+        t('ধাপ ১ — গল্প: গল্পটা পড়ি আর আসল আমগুলো দেখি। কোনটা জানি, কোনটা জানি না?', 'Step 1 — Story: read the story and look at the real mangoes. What do we know, what don\'t we know?'),
+        t('ধাপ ২ — ঘর: প্রতিটা আম উড়ে গিয়ে একটা করে ঘরে বসলো। ১টা আম = ১টা ঘর।', 'Step 2 — Units: each mango flies into one box. 1 mango = 1 box.'),
+        t('ধাপ ৩ — বার: ঘরগুলো জুড়ে একটা লম্বা বার — এখন আর এক এক করে গুনতে হয় না, সংখ্যা লিখে দিই।', 'Step 3 — Bar: the boxes join into one bar — no need to count one by one, we write the number.'),
+        t('ধাপ ৪ — প্রশ্ন: যেটা জানি না সেখানে "?" বসাই। বারটা দেখেই বোঝা যায় যোগ না বিয়োগ করতে হবে।', 'Step 4 — Question: put "?" where we don\'t know. The bar shows whether to add or subtract.'),
+        t('ধাপ ৫ — উত্তর: "?" এর জায়গায় উত্তর বসলো, আর পুরো গল্পটা একটা সংখ্যার বাক্য হয়ে গেল!', 'Step 5 — Answer: the "?" is solved, and the whole story becomes one number sentence!')
+      ];
+      const tab = (m, label) => `<button onclick="bmModel('${m}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${s.model === m ? 'bg-purple-600 text-white shadow' : 'text-purple-900'}">${label}</button>`;
+      const stepper = (key, label, cls) => `
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold ${cls}">${label}
+          <button onclick="bmChange('${key}',-1)" class="w-5 h-5 rounded-full bg-white border border-current leading-none">−</button>
+          <button onclick="bmChange('${key}',1)" class="w-5 h-5 rounded-full bg-white border border-current leading-none">+</button></span>`;
+
+      return `
+        <div class="flex flex-col h-full gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
+            <div>
+              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-800">LEVEL 1A • ${t('কথার অঙ্ক', 'WORD PROBLEMS')} • BAR MODEL</span>
+              <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">${t('বার মডেল: গল্পকে ছবিতে আঁকি, তারপর অঙ্ক করি', 'Bar Model: draw the story, then solve it')}</h2>
+            </div>
+            <div class="flex flex-wrap gap-1 bg-purple-100 p-1 rounded-2xl border border-purple-200">
+              ${tab('whole', `➕ ${t('মোট কত?', 'How many in all?')}`)}
+              ${tab('part', `🧺 ${t('একটা অংশ অজানা', 'Missing part')}`)}
+              ${tab('compare', `⚖️ ${t('কত বেশি?', 'How many more?')}`)}
             </div>
           </div>
 
-          <!-- Aligned Base + Extra Balls Strategy -->
-          <div class="bg-gradient-to-r from-purple-50 via-pink-50 to-cyan-50 border-3 border-purple-300 rounded-3xl p-3.5 flex flex-col items-center">
-            <div class="bg-white rounded-2xl p-3 border-2 border-purple-200 shadow-sm flex items-stretch gap-2 sm:gap-3 max-w-full overflow-x-auto">
-              <!-- row labels -->
-              <div class="flex flex-col justify-around gap-3 py-3 text-xs sm:text-sm font-bold text-right">
-                <span class="h-8 sm:h-9 flex items-center justify-end text-pink-700">${toNumLabel(5)}:</span>
-                <span class="h-8 sm:h-9 flex items-center justify-end text-purple-700">${toNumLabel(7)}:</span>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-2">
+            <p class="flex-1 text-sm sm:text-base font-bold text-slate-800">📖 ${story}</p>
+            <div class="flex gap-2 shrink-0">
+              ${stepper('p', s.model === 'compare' ? `👦 ${t('রাজু', 'Raju')}` : `👧 ${t('মিনা', 'Mina')}`, s.model === 'compare' ? 'text-cyan-700' : 'text-pink-700')}
+              ${stepper('q', s.model === 'compare' ? t('বেশি', 'more') : `👦 ${t('রাজু', 'Raju')}`, s.model === 'compare' ? 'text-amber-700' : 'text-cyan-700')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 flex-1">
+            <div class="rounded-3xl border-[3px] border-pink-300 bg-white p-3 flex flex-col gap-2">
+              <span class="self-start px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold">১ · ${t('আসল আম (বস্তু)', 'Real mangoes (object)')}</span>
+              <div class="flex-1 flex flex-col justify-center gap-2">${concrete}</div>
+            </div>
+            <div class="rounded-3xl border-[3px] ${step >= 1 ? 'border-purple-400' : 'border-dashed border-slate-300'} bg-white p-3 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-xs font-bold">২ · ${t('বার মডেল (ছবি)', 'Bar model (picture)')}</span>
               </div>
-              <!-- the common 5, enclosed in a bracket -->
-              <div class="relative rounded-2xl border-[3px] border-dashed border-purple-500 bg-purple-50/70 px-2 py-3 flex flex-col gap-3">
-                <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 rounded-full bg-purple-600 text-white text-[10px] sm:text-xs font-bold">${t('একই ৫টি', 'same 5')}</span>
-                ${[0, 1].map(() => `
-                  <div class="flex gap-1.5 sm:gap-2.5">
-                    ${Array.from({length: 5}).map(()=>`<div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-pink-500"></div>`).join('')}
-                  </div>`).join('')}
+              <div class="flex-1 flex flex-col justify-center px-1">${bars}
+                ${step >= 3 ? `<div class="mt-3 text-center font-display font-extrabold text-3xl lg:text-4xl text-slate-800 ${pop(3, 250)}">${eq.map((x, i) => `<span class="inline-block ${x === '?' ? 'text-amber-500' : i === 4 ? 'text-purple-700' : ''} ${i === 4 && s.enter === 4 ? 's4-pop' : ''}">${x}</span>`).join(' ')}</div>` : ''}
               </div>
-              <!-- the 2 extra join only the second row -->
-              <div class="flex flex-col justify-around gap-3 py-3">
-                <div class="h-8 sm:h-9"></div>
-                <div class="h-8 sm:h-9 flex items-center gap-1.5 sm:gap-2.5 s4-join" data-mode="${state.s4ExtraMode}">
-                  <span class="font-display font-bold text-lg text-cyan-600">+</span>
-                  <div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-cyan-400 ring-2 ring-cyan-600"></div>
-                  <div class="bead-3d w-8 h-8 sm:w-9 sm:h-9 bg-cyan-400 ring-2 ring-cyan-600"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 text-[11px] sm:text-xs font-bold text-purple-900">
+            <div class="bg-purple-50 border border-purple-200 rounded-xl px-2 py-1.5">👀 ${t('গল্পটা চোখে দেখা যায়', 'You can see the story')}</div>
+            <div class="bg-pink-50 border border-pink-200 rounded-xl px-2 py-1.5">❓ ${t('কোনটা জানা, কোনটা অজানা — পরিষ্কার', 'Known vs unknown is clear')}</div>
+            <div class="bg-cyan-50 border border-cyan-200 rounded-xl px-2 py-1.5">➕➖ ${t('যোগ না বিয়োগ — বার দেখেই বোঝা যায়', 'Add or subtract? The bar shows it')}</div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-2 py-1.5">🧠 ${t('বড় হয়ে কঠিন কথার অঙ্কেরও ভিত্তি', 'Foundation for harder word problems')}</div>
+          </div>
+
+          ${renderStepBar({ steps: BM_STEPS, cur: step, go: 'bmGo', reset: 'bmReset', text: narr[step] })}
+        </div>`;
+    }
+
+    // ===== COURSE PLAN: chapter books (PDF) =====
+    const COURSE_PDFS = [
+      { file: 'pdfs/chapter-01-number-sense-bn.pdf', ch: '01', bn: 'সংখ্যার ধারণা ও গণনা', en: 'Number Sense and Counting', lang: 'বাংলা', grad: 'from-pink-500 to-rose-400', ready: true },
+      { file: 'pdfs/chapter-01-number-sense-en.pdf', ch: '01', bn: 'সংখ্যার ধারণা ও গণনা', en: 'Number Sense and Counting', lang: 'English', grad: 'from-purple-600 to-fuchsia-500', ready: false },
+      { file: 'pdfs/chapter-02-comparing-ordering-bn.pdf', ch: '02', bn: 'তুলনা, ক্রম ও ক্রমবাচক সংখ্যা', en: 'Comparing, Ordering and Ordinal Numbers', lang: 'বাংলা', grad: 'from-cyan-500 to-sky-400', ready: false }
+    ];
+    function openPdf(i) {
+      const d = COURSE_PDFS[i];
+      if (!d.ready) { showToast(t('এই বইটা শিগগিরই যোগ হবে', 'This book is coming soon'), '📖'); return; }
+      closePdf();
+      const o = document.createElement('div');
+      o.id = 'pdfViewer';
+      o.className = 'fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6';
+      o.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl h-full flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-slate-200">
+            <p class="font-bold text-slate-800 text-sm truncate">📖 ${t('অধ্যায়', 'Chapter')} ${toNumLabel(d.ch)} — ${t(d.bn, d.en)} <span class="text-xs text-slate-500">(${d.lang})</span></p>
+            <div class="flex gap-1.5 shrink-0">
+              <a href="${d.file}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold">↗ ${t('নতুন ট্যাবে', 'New tab')}</a>
+              <button onclick="closePdf()" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold">✕ ${t('বন্ধ', 'Close')}</button>
+            </div>
+          </div>
+          <iframe src="${d.file}#view=FitH" class="flex-1 w-full bg-slate-100" title="${d.en}"></iframe>
+        </div>`;
+      o.addEventListener('click', e => { if (e.target === o) closePdf(); });
+      document.body.appendChild(o);
+      playWoodPop(520);
+    }
+    function closePdf() { document.getElementById('pdfViewer')?.remove(); }
+    function goToRender(fn) { const i = slidesMeta.findIndex(m => m.render === fn); if (i >= 0) goToSlide(i); }
+
+    function renderSlideCoursePlan() {
+      const demos = [[renderSlide9, t('ডেমো: বিড়ালছানা গণনা', 'Demo: counting kittens')], [renderSlide9, t('ডেমো: বিড়ালছানা গণনা', 'Demo: counting kittens')], [renderSlide10, t('ডেমো: দৌড় প্রতিযোগিতা', 'Demo: animal race')]];
+      return `
+        <div class="flex flex-col h-full gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
+            <div>
+              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-900">COURSE PLAN • LEVEL 1A</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-0.5">${t('কোর্স প্ল্যান: অধ্যায়ের বই', 'Course Plan: Chapter Books')}</h2>
+            </div>
+            <span class="text-xs sm:text-sm font-bold text-slate-500">📖 ${t('বইয়ে চাপ দিলে এখানেই খুলবে', 'Tap a book to open it here')}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto">
+            ${COURSE_PDFS.map((d, i) => `
+              <div class="flex flex-col rounded-3xl bg-white border-2 border-slate-200 shadow-md overflow-hidden">
+                <button onclick="openPdf(${i})" class="relative text-left bg-gradient-to-br ${d.grad} ${d.ready ? '' : 'grayscale-[60%] opacity-70'} text-white p-4 h-40 flex flex-col justify-between hover:brightness-105 transition">
+                  <span class="absolute left-0 top-0 bottom-0 w-3 bg-black/15"></span>
+                  <span class="self-end px-2 py-0.5 rounded-full bg-white/25 text-[11px] font-bold">${d.ready ? d.lang : `${d.lang} • ${t('শিগগিরই', 'coming soon')}`}</span>
+                  <div class="pl-2">
+                    <p class="text-xs font-bold opacity-90">${t('অধ্যায়', 'Chapter')}</p>
+                    <p class="font-display text-5xl font-extrabold leading-none drop-shadow">${toNumLabel(d.ch)}</p>
+                  </div>
+                </button>
+                <div class="p-3 flex flex-col gap-2 flex-1">
+                  <p class="font-bold text-slate-800 leading-tight">${d.lang === 'English' ? d.en : d.bn}</p>
+                  <p class="text-[11px] text-slate-500 leading-tight">${d.lang === 'English' ? d.bn : d.en}</p>
+                  <div class="mt-auto flex flex-wrap gap-1.5">
+                    ${d.ready ? `<button onclick="openPdf(${i})" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold shadow">📖 ${t('খুলুন', 'Open')}</button>
+                    <a href="${d.file}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold">↗ ${t('নতুন ট্যাবে', 'New tab')}</a>` : `<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">⏳ ${t('শিগগিরই আসছে', 'Coming soon')}</span>`}
+                    <button onclick="goToRender(${demos[i][0].name})" class="px-3 py-1.5 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold">▶ ${demos[i][1]}</button>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="mt-2 font-display text-lg sm:text-xl font-extrabold text-purple-900">
-              ${is5Plus2
-                ? `${toNumLabel(5)} + ${toNumLabel(2)} = ${toNumLabel(7)}`
-                : `${toNumLabel(5)} + ${toNumLabel(7)} = ${toNumLabel(5)} + ${toNumLabel(5)} + ${toNumLabel(2)} = ${toNumLabel(12)}`}
-            </div>
+              </div>`).join('')}
           </div>
-        </div>
-      `;
+
+          <div class="bg-gradient-to-r from-purple-700 to-pink-600 text-white px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-center">
+            🧩 ${t('প্রতিটি অধ্যায় CPA ধাপে: বস্তু → ছবি → সংখ্যা। পরের অধ্যায়গুলো শিগগিরই যোগ হবে।', 'Every chapter follows CPA: object → picture → symbol. More chapters coming soon.')}
+          </div>
+        </div>`;
     }
 
     // SLIDE 5: Montessori Material Selector
@@ -2008,84 +2594,6 @@
       `;
     }
 
-    // SLIDE 6: Number Bonds (8 = 3 + 5) & Make Ten (7 + 3 = 10)
-    function renderSlide6() {
-      const bondTotal = state.s6BondPart1 + state.s6BondPart2;
-      const tenTotal = 7 + state.s6MakeTenAdded;
-      return `
-        <div class="flex flex-col justify-between h-full gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
-            <div>
-              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-800">03 / VISUAL METHOD</span>
-              <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('Number Bonds ও Ten Frames (Make Ten)', 'Number Bonds & Ten Frames (Make Ten)')}
-              </h2>
-            </div>
-            <button onclick="state.s6BondPart1=0; state.s6BondPart2=0; state.s6MakeTenAdded=0; playWoodPop(350); renderCurrentSlide();"
-              class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
-              🔄 ${t('রিসেট', 'Reset')}
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-auto items-stretch">
-            <div class="bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-4 flex flex-col items-center justify-between">
-              <div class="flex items-center gap-3">
-                <span class="font-bold text-purple-950 text-sm">${t('পুঁতি টেনে বৃত্তে বসাও:', 'Drag beads into parts:')}</span>
-                <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s6-p1" })}, "<div class=\\"bead-3d w-10 h-10 bg-pink-500\\"></div>")'
-                  class="draggable-item bead-3d w-10 h-10 bg-pink-500 flex items-center justify-center text-white font-bold text-xs">+${toNumLabel(1)}</div>
-                <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s6-p2" })}, "<div class=\\"bead-3d w-10 h-10 bg-cyan-500\\"></div>")'
-                  class="draggable-item bead-3d w-10 h-10 bg-cyan-500 flex items-center justify-center text-white font-bold text-xs">+${toNumLabel(1)}</div>
-              </div>
-
-              <div class="my-2 text-center">
-                <div class="w-20 h-20 mx-auto rounded-full bg-purple-600 text-white font-display text-3xl font-bold flex items-center justify-center shadow-md">
-                  ${toNumLabel(bondTotal)}
-                </div>
-                <div class="grid grid-cols-2 gap-6 mt-4">
-                  <div data-dropzone="s6-zone1" class="bg-white border-3 border-dashed border-pink-400 rounded-2xl p-3 min-w-[120px] min-h-[95px] flex flex-col items-center justify-between">
-                    <span class="text-[11px] font-bold text-pink-700">${toNumLabel(3)}</span>
-                    <div class="flex gap-1">${Array.from({length: state.s6BondPart1}).map(()=>`<div class="bead-3d pop-in w-6 h-6 bg-pink-500"></div>`).join('')}</div>
-                    <span class="font-display font-bold text-lg text-pink-700">${toNumLabel(state.s6BondPart1)}</span>
-                  </div>
-                  <div data-dropzone="s6-zone2" class="bg-white border-3 border-dashed border-cyan-400 rounded-2xl p-3 min-w-[120px] min-h-[95px] flex flex-col items-center justify-between">
-                    <span class="text-[11px] font-bold text-cyan-700">${toNumLabel(5)}</span>
-                    <div class="flex gap-1">${Array.from({length: state.s6BondPart2}).map(()=>`<div class="bead-3d pop-in w-6 h-6 bg-cyan-500"></div>`).join('')}</div>
-                    <span class="font-display font-bold text-lg text-cyan-700">${toNumLabel(state.s6BondPart2)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <p class="text-xs font-bold text-purple-900 bg-white px-3 py-1.5 rounded-xl">
-                ${t('৮ হলো ৩ ও ৫-এর সমগ্র', '8 is the whole made of 3 and 5')}
-              </p>
-            </div>
-
-            <div class="bg-pink-50/90 border-3 border-pink-200 rounded-3xl p-4 flex flex-col items-center justify-between">
-              <div class="flex items-center gap-3">
-                <span class="font-bold text-pink-950 text-sm">Make Ten (${toNumLabel(7)} + ${toNumLabel(3)} = ${toNumLabel(10)})</span>
-                <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s6-ten" })}, "<div class=\\"bead-3d w-10 h-10 bg-cyan-400\\"></div>")'
-                  class="draggable-item bead-3d w-10 h-10 bg-cyan-400 flex items-center justify-center text-slate-900 font-bold text-xs">+${toNumLabel(1)}</div>
-              </div>
-
-              <div data-dropzone="s6-ten-frame" class="bg-white p-4 rounded-2xl border-4 border-purple-700 shadow-md my-2">
-                <div class="grid grid-cols-5 gap-2">
-                  ${Array.from({ length: 10 }).map((_, i) => {
-                    if (i < 7) return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-pink-500 bead-3d"></div>`;
-                    if (i < tenTotal) return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-cyan-400 bead-3d pop-in"></div>`;
-                    return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-dashed border-cyan-400 bg-cyan-50"></div>`;
-                  }).join('')}
-                </div>
-              </div>
-
-              <div class="font-display text-xl font-bold text-purple-900">
-                ${toNumLabel(7)} + ${toNumLabel(state.s6MakeTenAdded)} = ${toNumLabel(tenTotal)}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     // SLIDE 7: Multiple Strategies
     function renderSlide7() {
       return `
@@ -2167,7 +2675,7 @@
                 ${t('প্রথম ধাপ: শক্তিশালী ভিত্তি ও বাস্তব প্রয়োগ', 'Step 1: Strong Foundation & Practical Application')}
               </h2>
             </div>
-            <button onclick="goToSlide(9)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs sm:text-sm shadow">
+            <button onclick="goToRender(renderSlide9)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs sm:text-sm shadow">
               ${t('ডেমো দেখুন →', 'View Demos →')}
             </button>
           </div>
@@ -2176,7 +2684,7 @@
             <div class="bg-pink-50/90 border-2 border-pink-200 rounded-2xl p-3 space-y-1.5">
               ${ch1to7.map(([num, en, bn]) => `
                 <div class="bg-white px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 text-xs shadow-xs">
-                  <div><span class="font-display font-bold text-pink-600 mr-1.5">${num}</span><strong class="text-slate-800">${en}</strong></div>
+                  <div><span class="font-display font-bold text-pink-600 mr-1.5">${num}</span><strong class="text-slate-800">${en}</strong>${num === '01' ? ` <button onclick="openPdf(0)" class="ml-1 px-1.5 py-0.5 rounded-md bg-pink-100 text-pink-800 text-[10px] font-bold">📖 PDF</button>` : ''}</div>
                   <span class="text-slate-600 text-right">${lang === 'bn' ? bn : ''}</span>
                 </div>
               `).join('')}
@@ -2375,65 +2883,6 @@
                     ${rankLabels[rank]}
                   </div>
                 `).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // SLIDE 11: Number Bonds & Addition (9 = 4 + 5)
-    function renderSlide11() {
-      const sum = state.s11Pink + state.s11Purple;
-      return `
-        <div class="flex flex-col justify-between h-full gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
-            <div>
-              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-pink-100 text-pink-800">LEVEL 1A • CHAPTERS 03 & 04: NUMBER BONDS & ADDITION WITHIN 10</span>
-              <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('৯-এর দুটি অংশ ৪ ও ৫ (Number Bond ও যোগ)', 'Two Parts of 9: 4 and 5 (Number Bond & Addition)')}
-              </h2>
-            </div>
-            <button onclick="state.s11Pink=0; state.s11Purple=0; playWoodPop(350); renderCurrentSlide();"
-              class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
-              🔄 ${t('রিসেট', 'Reset')}
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto items-center">
-            <div class="lg:col-span-4 wood-tray rounded-3xl p-4 flex flex-col items-center gap-4 text-center">
-              <div class="flex gap-5">
-                <div class="flex flex-col items-center gap-1">
-                  <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s11-pink" })}, "<div class=\\"bead-3d w-12 h-12 bg-pink-500\\"></div>")'
-                    class="draggable-item bead-3d w-16 h-16 bg-pink-500 flex items-center justify-center text-white font-bold text-lg">+${toNumLabel(1)}</div>
-                  <span class="text-xs font-bold text-pink-800">${toNumLabel(state.s11Pink)}/${toNumLabel(4)}</span>
-                </div>
-                <div class="flex flex-col items-center gap-1">
-                  <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s11-purple" })}, "<div class=\\"bead-3d w-12 h-12 bg-purple-600\\"></div>")'
-                    class="draggable-item bead-3d w-16 h-16 bg-purple-600 flex items-center justify-center text-white font-bold text-lg">+${toNumLabel(1)}</div>
-                  <span class="text-xs font-bold text-purple-900">${toNumLabel(state.s11Purple)}/${toNumLabel(5)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="lg:col-span-8 flex flex-col items-center">
-              <div class="w-24 h-24 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 text-white font-display text-4xl font-bold flex items-center justify-center shadow-lg border-4 border-pink-200">
-                ${toNumLabel(sum)}
-              </div>
-              <div class="grid grid-cols-2 gap-6 w-full max-w-xl mt-4">
-                <div data-dropzone="s11-z1" class="bg-pink-50 border-4 border-dashed border-pink-400 rounded-3xl p-4 min-h-[130px] flex flex-col items-center justify-between">
-                  <span class="text-xs font-bold text-pink-800">${toNumLabel(4)}</span>
-                  <div class="flex flex-wrap justify-center gap-1.5">${Array.from({length:state.s11Pink}).map(()=>`<div class="bead-3d pop-in w-8 h-8 bg-pink-500"></div>`).join('')}</div>
-                  <span class="font-display text-2xl font-bold text-pink-700">${toNumLabel(state.s11Pink)}</span>
-                </div>
-                <div data-dropzone="s11-z2" class="bg-purple-50 border-4 border-dashed border-purple-400 rounded-3xl p-4 min-h-[130px] flex flex-col items-center justify-between">
-                  <span class="text-xs font-bold text-purple-800">${toNumLabel(5)}</span>
-                  <div class="flex flex-wrap justify-center gap-1.5">${Array.from({length:state.s11Purple}).map(()=>`<div class="bead-3d pop-in w-8 h-8 bg-purple-600"></div>`).join('')}</div>
-                  <span class="font-display text-2xl font-bold text-purple-800">${toNumLabel(state.s11Purple)}</span>
-                </div>
-              </div>
-              <div class="mt-3 px-6 py-2 rounded-2xl bg-purple-700 text-white font-display text-xl font-bold">
-                ${toNumLabel(state.s11Pink)} + ${toNumLabel(state.s11Purple)} = ${toNumLabel(sum)}
               </div>
             </div>
           </div>
@@ -2677,7 +3126,7 @@
       if (s14Counts().floor === 0) s14Setup(state.s14.mode, state.s14.balls.length);
       renderCurrentSlide();
       s14AutoTimer = setInterval(() => {
-        if (currentSlide !== 14) { clearInterval(s14AutoTimer); s14AutoTimer = null; return; }
+        if (slidesMeta[currentSlide].render !== renderSlide14) { clearInterval(s14AutoTimer); s14AutoTimer = null; return; }
         if (s14Busy) return;
         // fill the bag with pink first, then blue, so 7 + 3 is easy to see
         const next = state.s14.balls.filter(b => b.place === 'floor').sort((p, q) => (p.color > q.color) - (p.color < q.color))[0];
@@ -2908,98 +3357,6 @@
       `;
     }
 
-    // SLIDE 16: Proportional Bar Model & Word Problems
-    function renderSlide16() {
-      const a = state.s16GraphA;
-      const b = state.s16GraphB;
-      const diff = Math.abs(b - a);
-      return `
-        <div class="flex flex-col justify-between h-full gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
-            <div>
-              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-800">LEVEL 1A • CHAPTERS 12, 13 & 14: PROPORTIONAL BAR MODEL & WORD PROBLEMS</span>
-              <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('ভিজ্যুয়াল বার মডেল (৩ বনাম ৪ এবং ৭ বনাম ১২-এর পার্থক্য) ও কথার অঙ্ক', 'Proportional Bar Model (3 vs 4 & 7 vs 12 Difference) & Word Problems')}
-              </h2>
-            </div>
-            <div class="flex gap-1.5">
-              <button onclick="state.s16GraphA=3; state.s16GraphB=4; playCountChime(4); renderCurrentSlide();"
-                class="px-3 py-1 rounded-xl text-xs font-bold ${a===3 && b===4 ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-900'}">
-                ${toNumLabel(3)} vs ${toNumLabel(4)}
-              </button>
-              <button onclick="state.s16GraphA=7; state.s16GraphB=12; playCountChime(7); renderCurrentSlide();"
-                class="px-3 py-1 rounded-xl text-xs font-bold ${a===7 && b===12 ? 'bg-pink-600 text-white' : 'bg-pink-100 text-pink-900'}">
-                ${toNumLabel(7)} vs ${toNumLabel(12)}
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-auto items-stretch">
-            <div class="bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-purple-950 text-sm">📊 ${t('বারের দৈর্ঘ্য দেখে পার্থক্য বোঝো:', 'Compare Bar Lengths Visually:')}</span>
-                <span class="px-3 py-0.5 rounded-full bg-pink-600 text-white text-xs font-bold">
-                  ${t('পার্থক্য:', 'Difference:')} ${toNumLabel(diff)}
-                </span>
-              </div>
-
-              <div class="bg-white rounded-2xl p-3.5 border border-purple-200 my-2 space-y-3">
-                <div>
-                  <div class="text-xs font-bold text-pink-800 mb-1">A = ${toNumLabel(a)}</div>
-                  <div class="flex gap-1">
-                    ${Array.from({length: a}).map(()=>`<div class="h-8 flex-1 max-w-[34px] rounded-lg bg-pink-500 border border-white shadow-xs"></div>`).join('')}
-                  </div>
-                </div>
-
-                <div>
-                  <div class="text-xs font-bold text-pink-800 mb-1">B = ${toNumLabel(b)}</div>
-                  <div class="flex gap-1 items-center">
-                    ${Array.from({length: b}).map((_, idx)=>`
-                      <div class="h-8 flex-1 max-w-[34px] rounded-lg ${idx >= a ? 'bg-cyan-400 ring-2 ring-cyan-600 pop-in' : 'bg-pink-500'} border border-white shadow-xs flex items-center justify-center text-[10px] font-bold text-slate-900">
-                        ${idx >= a ? '+' : ''}
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-
-              <p class="text-xs font-bold text-center text-purple-950 bg-white py-1.5 rounded-xl">
-                ${toNumLabel(b)} - ${toNumLabel(a)} = ${toNumLabel(diff)}
-              </p>
-            </div>
-
-            <div class="bg-pink-50/90 border-3 border-pink-200 rounded-3xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-pink-950 text-sm">✏️ ${t('৬টি ও ৪টি পেন্সিল একত্র করলে ১০টি', '6 & 4 Pencils Together Make 10')}</span>
-                <button onclick="state.s16BarSnapped=false; renderCurrentSlide();" class="text-xs font-bold text-slate-500">🔄</button>
-              </div>
-
-              <div class="my-2">
-                <div class="text-center font-display text-xl font-bold text-purple-900 mb-1">
-                  ${state.s16BarSnapped ? toNumLabel(10) : '?'}
-                </div>
-                <div class="flex h-14 rounded-2xl overflow-hidden border-3 border-slate-800 bg-white">
-                  <div class="w-[60%] bg-purple-600 text-white flex items-center justify-center font-display text-2xl font-bold border-r-2 border-slate-800">${toNumLabel(6)}</div>
-                  <div data-dropzone="s16-bar-target" class="w-[40%] flex items-center justify-center font-display text-xl font-bold ${state.s16BarSnapped ? 'bg-cyan-400 text-slate-950 pop-in' : 'bg-slate-100 text-slate-400'}">
-                    ${state.s16BarSnapped ? toNumLabel(4) : '?'}
-                  </div>
-                </div>
-              </div>
-
-              ${!state.s16BarSnapped ? `
-                <div class="flex justify-center">
-                  <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s16-bar4" })}, "<div class=\\"px-6 py-2 rounded-xl bg-cyan-400 border-2 border-slate-800 font-display text-xl font-bold\\">${toNumLabel(4)}</div>")'
-                    class="draggable-item px-6 py-2 rounded-2xl bg-cyan-400 border-2 border-cyan-600 font-display text-lg font-bold shadow">
-                    🧱 ${toNumLabel(4)}
-                  </div>
-                </div>
-              ` : `<div class="text-center text-xs font-bold text-emerald-800 bg-emerald-100 py-2 rounded-xl">🎉 ${toNumLabel(6)} + ${toNumLabel(4)} = ${toNumLabel(10)}</div>`}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     // SLIDE 17: Level 1B Overview (0–100)
     function renderSlide17() {
       const part1 = [
@@ -3056,73 +3413,6 @@
 
           <div class="bg-purple-800 text-white px-4 py-1.5 rounded-2xl text-xs font-bold text-center">
             ${t('প্রথম বছরে যোগ-বিয়োগের ভিত্তি সুদৃঢ় করা হবে; আনুষ্ঠানিক গুণ-ভাগ দ্বিতীয় বছরে।', 'Year 1 solidifies addition & subtraction foundations; formal multiplication & division follow in Year 2.')}
-          </div>
-        </div>
-      `;
-    }
-
-    // SLIDE 18: Level 1B Demonstration (Base-Ten 47 & Making 100)
-    function renderSlide18() {
-      const val = state.s18TensCount * 10 + state.s18OnesCount;
-      return `
-        <div class="flex flex-col justify-between h-full gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-2">
-            <div>
-              <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-900">07 / LEVEL 1B DEMONSTRATION</span>
-              <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-                ${t('স্থানীয় মান (৪ দশক ও ৭ একক = ৪৭) ও Making 100 (৬৫ + ৩৫ = ১০০)', 'Place Value (4 Tens & 7 Ones = 47) & Making 100 (65 + 35 = 100)')}
-              </h2>
-            </div>
-            <button onclick="state.s18TensCount=0; state.s18OnesCount=0; state.s18Make100Added=false; renderCurrentSlide();"
-              class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">🔄 ${t('রিসেট', 'Reset')}</button>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-auto items-stretch">
-            <div class="bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-purple-950 text-sm">🏅 ${t('৪ দশক ও ৭ একক = ৪৭', '4 Tens & 7 Ones = 47')}</span>
-                <div class="flex gap-2">
-                  <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s18-ten" })}, "<div class=\\"px-3 py-1 rounded bg-purple-600 text-white font-bold\\">+${toNumLabel(10)}</div>")'
-                    class="draggable-item px-3 py-1 rounded-xl bg-purple-600 text-white font-bold text-xs shadow">+${toNumLabel(10)}</div>
-                  <div onpointerdown='startPointerDrag(event, ${JSON.stringify({ type: "s18-one" })}, "<div class=\\"bead-3d w-8 h-8 bg-pink-500\\"></div>")'
-                    class="draggable-item px-3 py-1 rounded-xl bg-pink-500 text-white font-bold text-xs shadow">+${toNumLabel(1)}</div>
-                </div>
-              </div>
-
-              <div data-dropzone="s18-place-zone" class="bg-white border-3 border-dashed border-purple-400 rounded-2xl p-3 my-2 min-h-[115px] flex items-center justify-around">
-                <div class="flex gap-1.5">
-                  ${Array.from({length: state.s18TensCount}).map(()=>`<div class="pop-in">${renderMontessoriBeadBar(10, true)}</div>`).join('')}
-                </div>
-                <div class="flex flex-wrap gap-1.5 max-w-[120px]">
-                  ${Array.from({length: state.s18OnesCount}).map(()=>`<div class="bead-3d pop-in w-6 h-6 bg-pink-500"></div>`).join('')}
-                </div>
-              </div>
-
-              <div class="text-center font-display text-2xl font-bold text-purple-900 bg-white py-2 rounded-2xl">
-                ${toNumLabel(state.s18TensCount * 10)} + ${toNumLabel(state.s18OnesCount)} = ${toNumLabel(val)}
-              </div>
-            </div>
-
-            <div class="bg-pink-50/90 border-3 border-pink-200 rounded-3xl p-4 flex flex-col justify-between items-center text-center">
-              <span class="font-bold text-pink-950 text-sm">💯 Making 100 (${toNumLabel(65)} + ${toNumLabel(35)} = ${toNumLabel(100)})</span>
-
-              <div class="my-2">
-                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-white font-display text-3xl font-extrabold flex items-center justify-center shadow-lg">
-                  ${state.s18Make100Added ? toNumLabel(100) : toNumLabel(65)}
-                </div>
-                <div class="grid grid-cols-2 gap-6 mt-4">
-                  <div class="px-5 py-2.5 rounded-2xl bg-purple-600 text-white font-display text-2xl font-bold shadow">${toNumLabel(65)}</div>
-                  <button onclick="state.s18Make100Added=true; playSuccessFanfare(); launchConfetti(); renderCurrentSlide();"
-                    class="px-5 py-2.5 rounded-2xl font-display text-2xl font-bold shadow transition ${state.s18Make100Added ? 'bg-cyan-500 text-white' : 'bg-white border-3 border-dashed border-pink-500 text-pink-600 hover:bg-pink-100'}">
-                    +${toNumLabel(35)}
-                  </button>
-                </div>
-              </div>
-
-              <p class="text-xs font-bold text-pink-950 bg-white px-4 py-1.5 rounded-xl">
-                ${t('৬৫-এর সঙ্গে ৩৫ যোগ করলে ১০০।', '65 and 35 together make 100.')}
-              </p>
-            </div>
           </div>
         </div>
       `;
@@ -3222,13 +3512,7 @@
       }
 
       const container = document.getElementById('slideContainer');
-      const renderers = [
-        renderSlide0_TeacherIntro,
-        renderSlide1, renderSlide2, renderSlide3, renderSlide4, renderSlide5,
-        renderSlide6, renderSlide7, renderSlide8, renderSlide9, renderSlide10,
-        renderSlide11, renderSlide12, renderSlide13, renderSlide14, renderSlide15,
-        renderSlide16, renderSlide17, renderSlide18, renderSlide19, renderSlide20
-      ];
+      const renderers = slidesMeta.map(m => m.render);
       container.innerHTML = renderers[currentSlide]();
       document.getElementById('slideCounterBadge').textContent = `Slide ${currentSlide + 1} / ${slidesMeta.length}`;
       document.getElementById('prevBtn').disabled = currentSlide === 0;
@@ -3236,6 +3520,7 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (document.getElementById('pdfViewer')) { if (e.key === 'Escape') closePdf(); return; }
       if (e.key === 'ArrowRight') nextSlide();
       if (e.key === 'ArrowLeft') prevSlide();
     });
