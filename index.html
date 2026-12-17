@@ -1245,6 +1245,8 @@
       s10LeftCount: 5,
       s10RightCount: 3,
       s10CompareSolved: false,
+      s10Tab: 'height',     // 'height' | 'gems'
+      s10h: null,           // tall/short comparison
       s10RaceStatus: 'ready',
       s10Pos: { bunny: 4, duck: 4, turtle: 4 },
       s10Badges: { bunny: null, duck: null, turtle: null },
@@ -1277,7 +1279,7 @@
       { bn: 'একই অঙ্ক, ৩ কৌশল', en: 'Multiple Strategies', icon: '📊', render: renderSlide7 },
       { bn: 'Level 1A কারিকুলাম', en: 'Level 1A (14 Units)', icon: '📚', render: renderSlide8 },
       { bn: 'গণনা (০–১০ বিড়ালছানা)', en: 'Counting Kittens (0-10)', icon: '🐾', render: renderSlide9 },
-      { bn: 'বেশি-কম ও দৌড় প্রতিযোগিতা', en: 'Compare & Animal Race', icon: '🏁', render: renderSlide10 },
+      { bn: 'লম্বা-খাটো, বেশি-কম ও দৌড়', en: 'Tall-Short, More-Less & Race', icon: '🏁', render: renderSlide10 },
       { bn: 'স্বচ্ছ ঝুড়িতে বিয়োগ (৮-২)', en: 'Basket Subtraction', icon: '🧺', render: renderSlide12 },
       { bn: 'প্যাটার্ন ট্রেন ও অবস্থান', en: 'Patterns & Spatial', icon: '🚂', render: renderSlide13 },
       { bn: 'স্থানীয় মান (১০+৪=১৪)', en: 'Place Value (0-20)', icon: '🏅', render: renderSlide14 },
@@ -1351,8 +1353,14 @@
           state.s10RaceStatus = 'finished';
           playSuccessFanfare();
           showToast(t('দৌড় শেষ! এবার ১ম, ২য় ও ৩য় মেডেল টেনে বসাও!', 'Race finished! Now drag 1st, 2nd & 3rd medals onto the animals!'), '🏆');
+          if (slidesMeta[currentSlide].render === renderSlide10) renderCurrentSlide();
+          return;
         }
-        renderCurrentSlide();
+        // move only the runners, so the rest of the slide (tall/short panel) is not redrawn
+        Object.keys(state.s10Pos).forEach(id => {
+          const el = document.querySelector(`[data-s10-runner="${id}"]`);
+          if (el) el.style.left = `calc((100% - 2.75rem) * ${((state.s10Pos[id] - 4) / 80).toFixed(3)})`;
+        });
       }, 90);
     }
 
@@ -2778,37 +2786,152 @@
     }
 
     // SLIDE 10: Comparing & Interactive Animal Race
-    function renderSlide10() {
-      const op = state.s10LeftCount > state.s10RightCount ? '>' : (state.s10LeftCount < state.s10RightCount ? '<' : '=');
-      const racers = [
-        { id: 'bunny', icon: '🐰', bn: 'খরগোশ', en: 'Bunny', pos: state.s10Pos.bunny, badge: state.s10Badges.bunny, laneBg: 'bg-pink-50 border-pink-300' },
-        { id: 'duck', icon: '🦆', bn: 'হাঁসছানা', en: 'Duckling', pos: state.s10Pos.duck, badge: state.s10Badges.duck, laneBg: 'bg-purple-50 border-purple-300' },
-        { id: 'turtle', icon: '🐢', bn: 'কচ্ছপ', en: 'Turtle', pos: state.s10Pos.turtle, badge: state.s10Badges.turtle, laneBg: 'bg-cyan-50 border-cyan-300' }
-      ];
-
-      const rankLabels = {
-        1: t('১ম 🥇', '1st 🥇'),
-        2: t('২য় 🥈', '2nd 🥈'),
-        3: t('৩য় 🥉', '3rd 🥉')
+    // ---------- Slide 10: tall / short — story → blocks → symbol ----------
+    const S10H_U = 21; // px height of one measuring block
+    function s10hFresh() {
+      let a, b;
+      do { a = 3 + Math.floor(Math.random() * 6); b = 3 + Math.floor(Math.random() * 6); } while (a === b);
+      return { a, b, step: 0, mA: 0, mB: 0, busy: false, timer: null };
+    }
+    function s10hState() {
+      if (!state.s10h) state.s10h = { a: 6, b: 4, step: 0, mA: 0, mB: 0, busy: false, timer: null };
+      return state.s10h;
+    }
+    function s10hDraw() { if (slidesMeta[currentSlide].render === renderSlide10) renderCurrentSlide(); }
+    function s10hReset(fresh) {
+      const old = s10hState();
+      if (old.timer) clearInterval(old.timer);
+      state.s10h = fresh ? s10hFresh() : { a: old.a, b: old.b, step: 0, mA: 0, mB: 0, busy: false, timer: null };
+      playWoodPop(fresh ? 480 : 360);
+      renderCurrentSlide();
+    }
+    function s10SetTab(tab) { state.s10Tab = tab; playWoodPop(520); renderCurrentSlide(); }
+    function s10hPick(who) {
+      const h = s10hState();
+      if (h.step !== 0) return;
+      const tall = h.a > h.b ? 'a' : 'b';
+      if (who === tall) { h.step = 1; h.anim = true; playSuccessFanfare(); }
+      else { playGentleTryAgain(); showToast(t('আরেকবার দেখো — কার মাথা বেশি উঁচুতে?', 'Look again — whose head is higher?'), '👀'); }
+      renderCurrentSlide();
+    }
+    function s10hMeasure() {
+      const h = s10hState();
+      if (h.step !== 1 || h.busy) return;
+      h.busy = true;
+      renderCurrentSlide();
+      h.timer = setInterval(() => {
+        if (state.s10h !== h) { clearInterval(h.timer); return; }
+        let n;
+        if (h.mA < h.a) n = ++h.mA;
+        else if (h.mB < h.b) n = ++h.mB;
+        else { clearInterval(h.timer); h.timer = null; h.busy = false; h.step = 2; s10hDraw(); return; }
+        playCountChime(n);
+        h.anim = true;
+        s10hDraw();
+      }, 320);
+    }
+    function s10hSymbol(sym) {
+      const h = s10hState();
+      if (h.step !== 2) return;
+      const op = h.a > h.b ? '>' : '<';
+      if (sym === op) { h.step = 3; h.anim = true; playSuccessFanfare(); launchConfetti(); }
+      else { playGentleTryAgain(); showToast(t('চিহ্নের খোলা মুখটা বড় সংখ্যার দিকে থাকে', 'The open mouth faces the bigger number'), '🐊'); }
+      renderCurrentSlide();
+    }
+    function getKidSVG(px, shirt, shorts, hair) {
+      const skin = '#f5c9a5';
+      return `<svg viewBox="0 0 42 100" width="${Math.round(px * 0.42)}" height="${px}" aria-hidden="true" class="block">
+        <rect x="4" y="28" width="6" height="24" rx="3" fill="${shirt}"/><rect x="32" y="28" width="6" height="24" rx="3" fill="${shirt}"/>
+        <circle cx="7" cy="53" r="3.2" fill="${skin}"/><circle cx="35" cy="53" r="3.2" fill="${skin}"/>
+        <rect x="13" y="62" width="6" height="32" rx="3" fill="${skin}"/><rect x="23" y="62" width="6" height="32" rx="3" fill="${skin}"/>
+        <ellipse cx="15.5" cy="96" rx="5.5" ry="3" fill="#334155"/><ellipse cx="26.5" cy="96" rx="5.5" ry="3" fill="#334155"/>
+        <rect x="10" y="26" width="22" height="30" rx="7" fill="${shirt}"/>
+        <rect x="11" y="52" width="20" height="13" rx="3" fill="${shorts}"/>
+        <rect x="18" y="22" width="6" height="6" fill="${skin}"/>
+        <circle cx="21" cy="14" r="11" fill="${skin}"/>
+        <path d="M10 14 Q9 2 21 2.5 Q33 2 32 14 Q29 7 21 8 Q13 7 10 14 Z" fill="${hair}"/>
+        <circle cx="17" cy="15" r="1.4" fill="#1e293b"/><circle cx="25" cy="15" r="1.4" fill="#1e293b"/>
+        <circle cx="14.5" cy="18.5" r="1.8" fill="#fda4af" opacity=".7"/><circle cx="27.5" cy="18.5" r="1.8" fill="#fda4af" opacity=".7"/>
+        <path d="M17.5 19.5 Q21 22.5 24.5 19.5" stroke="#1e293b" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+    function renderS10Height() {
+      const h = s10hState(), U = S10H_U;
+      const anim = !!h.anim; h.anim = false;   // animate only on this panel's own actions
+      const kids = {
+        a: { n: h.a, m: h.mA, bn: 'রাজু', en: 'Raju', shirt: '#38bdf8', shorts: '#1e3a8a', hair: '#3f2a1d', block: 'bg-sky-400 border-sky-600', num: 'text-sky-700' },
+        b: { n: h.b, m: h.mB, bn: 'সামি', en: 'Sami', shirt: '#fb923c', shorts: '#14532d', hair: '#111827', block: 'bg-orange-400 border-orange-600', num: 'text-orange-600' }
       };
-
+      const tall = h.a > h.b ? 'a' : 'b', short = tall === 'a' ? 'b' : 'a';
+      const lo = Math.min(h.a, h.b), diff = Math.abs(h.a - h.b), op = h.a > h.b ? '>' : '<';
+      const name = (k) => t(kids[k].bn, kids[k].en);
+      const freshTags = anim && h.step === 1 && !h.busy;
+      const tag = (k) => h.step >= 1
+        ? `<span class="${freshTags ? 'pop-in ' : ''}px-2 py-0.5 rounded-full text-[11px] font-bold shadow whitespace-nowrap ${k === tall ? 'bg-pink-500 text-white' : 'bg-amber-300 text-amber-950'}">${k === tall ? t('লম্বা ⬆', 'Tall ⬆') : t('খাটো', 'Short')}</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600">${name(k)}</span>`;
+      const kid = (k) => `
+        <button onclick="s10hPick('${k}')" aria-label="${name(k)}"
+          class="flex flex-col items-center justify-end gap-1 ${h.step === 0 ? 'cursor-pointer hover:scale-105 transition-transform origin-bottom' : 'cursor-default'}">
+          ${tag(k)}${getKidSVG(kids[k].n * U, kids[k].shirt, kids[k].shorts, kids[k].hair)}
+        </button>`;
+      const tower = (k) => {
+        const kd = kids[k];
+        const blocks = Array.from({ length: kd.m }).map((_, i) => {
+          const extra = h.step >= 3 && k === tall && i >= lo;
+          const fresh = anim && h.busy && i === kd.m - 1;
+          return `<div class="${fresh ? 'pop-in ' : ''}border-2 ${kd.block} rounded-md text-white text-[10px] font-bold flex items-center justify-center ${extra ? `ring-2 ring-pink-500 ring-offset-1 ${anim ? 's4-glow' : ''}` : ''}" style="height:${U}px">${toNumLabel(i + 1)}</div>`;
+        }).join('');
+        const plus = h.step >= 3 && k === tall
+          ? `<span class="${anim ? 'pop-in ' : ''}mb-1 px-1.5 py-0.5 rounded-full bg-pink-500 text-white text-[11px] font-bold shadow whitespace-nowrap">+${toNumLabel(diff)}</span>` : '';
+        return `<div class="flex flex-col items-center justify-end w-7">${plus}<div class="flex flex-col-reverse w-7">${blocks}</div></div>`;
+      };
+      const line = h.step >= 1
+        ? `<div class="absolute left-1 right-1 border-t-2 border-dashed border-slate-400/80 pointer-events-none" style="bottom:${lo * U}px">
+             <span class="absolute -top-2.5 left-0 bg-purple-50 px-1 text-[10px] font-bold text-slate-500">${t('এই পর্যন্ত সমান', 'equal up to here')}</span></div>` : '';
+      const opBox = `<div class="w-11 h-11 rounded-2xl ${h.step >= 3 ? `bg-purple-600 text-white ${anim ? 'pop-in' : ''}` : 'bg-white text-purple-400 border-2 border-dashed border-purple-300'} font-display text-2xl font-bold flex items-center justify-center shadow">${h.step >= 3 ? op : '?'}</div>`;
+      const stepNames = [t('👀 দেখো', '👀 Look'), t('🧱 মাপো', '🧱 Measure'), t('🔣 চিহ্ন', '🔣 Symbol'), t('💡 মানে', '💡 Meaning')];
+      const tallBn = kids[tall].bn, shortBn = kids[short].bn;
+      const msg = [
+        t('দুজনকে পাশাপাশি দাঁড় করালাম, পা একই লাইনে। কে বেশি লম্বা? তার গায়ে চাপ দাও।', 'They stand side by side, feet on one line. Who is taller? Tap him.'),
+        t('চোখে তো দেখলাম। এবার ব্লক দিয়ে মাপি, যাতে চোখের দেখাটা সংখ্যায় আসে।', 'We saw it. Now measure with blocks so the picture becomes a number.'),
+        t(`${kids.a.bn} ${toNumLabel(h.a)} ব্লক, ${kids.b.bn} ${toNumLabel(h.b)} ব্লক। মাঝে কোন চিহ্ন বসবে?`, `${kids.a.en} is ${h.a} blocks, ${kids.b.en} is ${h.b}. Which sign goes between?`),
+        t(`${toNumLabel(h.a)} ${op} ${toNumLabel(h.b)} মানে ${tallBn} ${shortBn}র চেয়ে ${toNumLabel(diff)} ব্লক বেশি লম্বা। ছোট্ট চিহ্নটাই পুরো গল্প বলছে!`, `${h.a} ${op} ${h.b} means ${kids[tall].en} is ${diff} blocks taller than ${kids[short].en}. The little sign tells the whole story!`)
+      ][h.step];
+      const action = h.step === 1
+        ? `<button onclick="s10hMeasure()" ${h.busy ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl ${h.busy ? 'bg-slate-300 text-slate-600' : 'bg-gradient-to-r from-sky-500 to-orange-400 text-white hover:scale-105'} font-bold text-xs shadow transition">${h.busy ? t('গুনছি…', 'Counting…') : t('🧱 ব্লক দিয়ে মাপো', '🧱 Measure with blocks')}</button>`
+        : h.step === 2
+        ? `<div class="flex gap-1">${['>', '<', '='].map(sym => `<button onclick="s10hSymbol('${sym}')" class="w-9 h-9 rounded-xl bg-white border-2 border-purple-300 font-display text-lg font-bold hover:bg-pink-100">${sym}</button>`).join('')}</div>`
+        : '';
       return `
-        <div class="flex flex-col justify-between h-full gap-3">
-          <div class="border-b-2 border-slate-100 pb-2">
-            <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-900">LEVEL 1A • CHAPTER 02: COMPARING, ORDERING & ORDINALS</span>
-            <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
-              ${t('বেশি-কম তুলনা এবং দৌড় প্রতিযোগিতা (১ম, ২য়, ৩য়)', 'Comparing Quantities & Animal Race (1st, 2nd, 3rd)')}
-            </h2>
+        <p class="text-xs font-bold text-purple-950">📖 ${t('রাজু আর সামি দেয়ালে পিঠ ঠেকিয়ে দাঁড়াল। কে বেশি লম্বা?', 'Raju and Sami stand against the wall. Who is taller?')}</p>
+        <div class="relative bg-gradient-to-b from-white to-purple-100/60 rounded-2xl border-2 border-purple-100 px-2 pt-2" style="height:${8 * U + 40}px">
+          ${line}
+          <div class="absolute inset-x-2 bottom-0 flex items-end justify-center gap-2 sm:gap-3">
+            ${kid('a')}${tower('a')}
+            <div class="self-center flex flex-col items-center gap-1 px-1">${opBox}</div>
+            ${tower('b')}${kid('b')}
           </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto items-stretch">
-            <div class="lg:col-span-5 bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-4 flex flex-col justify-between">
+          <div class="absolute inset-x-0 bottom-0 h-1 bg-emerald-600/50 rounded-full"></div>
+        </div>
+        <div class="flex items-center justify-center gap-3 font-display text-3xl font-bold">
+          <span class="${kids.a.num}">${h.step >= 2 ? toNumLabel(h.a) : '?'}</span>
+          <span class="text-purple-600">${h.step >= 3 ? op : '○'}</span>
+          <span class="${kids.b.num}">${h.step >= 2 ? toNumLabel(h.b) : '?'}</span>
+        </div>
+        <div class="flex items-center gap-1 justify-center">
+          ${stepNames.map((s, i) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${i === h.step ? 'bg-purple-600 text-white' : i < h.step ? 'bg-purple-200 text-purple-900' : 'bg-white text-slate-400 border border-slate-200'}">${s}</span>${i < 3 ? '<span class="text-slate-300 text-xs">›</span>' : ''}`).join('')}
+        </div>
+        <div class="bg-white rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 text-center">
+          <span class="text-xs font-bold text-slate-700">${msg}</span>${action}
+        </div>`;
+    }
+    function renderS10Gems(op) {
+      return `
               <div class="flex items-center justify-between">
                 <span class="font-bold text-purple-950 text-xs sm:text-sm">💎 ${t('সঠিক চিহ্নে ক্লিক করো:', 'Tap the right symbol:')}</span>
                 <button onclick="state.s10LeftCount=Math.floor(Math.random()*5)+1; state.s10RightCount=Math.floor(Math.random()*5)+1; state.s10CompareSolved=false; playWoodPop(480); renderCurrentSlide();"
                   class="px-2.5 py-1 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">🎲 ${t('নতুন', 'New')}</button>
               </div>
-
               <div class="grid grid-cols-3 gap-2 items-center my-3 text-center">
                 <div class="bg-white rounded-2xl p-2.5 border-2 border-pink-200">
                   <div class="flex flex-wrap justify-center gap-1 min-h-[54px] items-center">
@@ -2839,7 +2962,44 @@
 
               <p class="text-xs font-bold text-center text-purple-950 bg-white py-1.5 rounded-xl">
                 ${toNumLabel(state.s10LeftCount)} ${op} ${toNumLabel(state.s10RightCount)}
-              </p>
+              </p>`;
+    }
+
+    function renderSlide10() {
+      const op = state.s10LeftCount > state.s10RightCount ? '>' : (state.s10LeftCount < state.s10RightCount ? '<' : '=');
+      const racers = [
+        { id: 'bunny', icon: '🐰', bn: 'খরগোশ', en: 'Bunny', pos: state.s10Pos.bunny, badge: state.s10Badges.bunny, laneBg: 'bg-pink-50 border-pink-300' },
+        { id: 'duck', icon: '🦆', bn: 'হাঁসছানা', en: 'Duckling', pos: state.s10Pos.duck, badge: state.s10Badges.duck, laneBg: 'bg-purple-50 border-purple-300' },
+        { id: 'turtle', icon: '🐢', bn: 'কচ্ছপ', en: 'Turtle', pos: state.s10Pos.turtle, badge: state.s10Badges.turtle, laneBg: 'bg-cyan-50 border-cyan-300' }
+      ];
+
+      const rankLabels = {
+        1: t('১ম 🥇', '1st 🥇'),
+        2: t('২য় 🥈', '2nd 🥈'),
+        3: t('৩য় 🥉', '3rd 🥉')
+      };
+
+      return `
+        <div class="flex flex-col justify-between h-full gap-3">
+          <div class="border-b-2 border-slate-100 pb-2">
+            <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-purple-100 text-purple-900">LEVEL 1A • CHAPTER 02: COMPARING, ORDERING & ORDINALS</span>
+            <h2 class="font-display text-xl sm:text-3xl font-bold text-slate-800 mt-0.5">
+              ${t('তুলনা: লম্বা-খাটো, বেশি-কম ও দৌড় (১ম, ২য়, ৩য়)', 'Comparing: Tall-Short, More-Less & Race (1st, 2nd, 3rd)')}
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto items-stretch">
+            <div class="lg:col-span-5 bg-purple-50/90 border-3 border-purple-200 rounded-3xl p-3 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex gap-1 bg-white rounded-xl p-1 border border-purple-200">
+                  ${[['height', t('📏 লম্বা-খাটো', '📏 Tall-short')], ['gems', t('💎 বেশি-কম', '💎 More-less')]].map(([k, l]) => `
+                    <button onclick="s10SetTab('${k}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.s10Tab === k ? 'bg-purple-600 text-white shadow' : 'text-purple-900 hover:bg-purple-100'}">${l}</button>`).join('')}
+                </div>
+                ${state.s10Tab === 'height' ? `<div class="flex gap-1">
+                  <button onclick="s10hReset(true)" class="px-2.5 py-1 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">🎲 ${t('নতুন', 'New')}</button>
+                  <button onclick="s10hReset(false)" class="px-2.5 py-1 rounded-xl bg-white border border-purple-200 text-purple-950 text-xs font-bold">↺</button></div>` : ''}
+              </div>
+              ${state.s10Tab === 'height' ? renderS10Height() : renderS10Gems(op)}
             </div>
 
             <div class="lg:col-span-7 bg-emerald-50/90 border-3 border-emerald-300 rounded-3xl p-4 flex flex-col justify-between">
@@ -2868,7 +3028,7 @@
                     <div class="relative flex-1 h-full">
                       <div class="absolute right-0 inset-y-1 w-2 opacity-70"
                         style="background-image: linear-gradient(45deg, #000 25%, transparent 25%), linear-gradient(-45deg, #000 25%, transparent 25%); background-size: 8px 8px;"></div>
-                      <span class="absolute top-1/2 text-3xl leading-none transition-all duration-100"
+                      <span data-s10-runner="${r.id}" class="absolute top-1/2 text-3xl leading-none transition-all duration-100"
                         style="left: calc((100% - 2.75rem) * ${((r.pos - 4) / 80).toFixed(3)}); transform: translateY(-50%) scaleX(-1);">${r.icon}</span>
                     </div>
                   </div>
